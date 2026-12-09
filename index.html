@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kota KAMO</title>
+<meta name="claude:search" content="Kota KAMO adalah game membangun kota 3D bergaya semi-realistis seperti SimCity, di pulau dikelilingi laut. Pemain membangun jalan, rumah, taman, warung, cafe dan bengkel, lalu memasang aplikasi kasir KAMO agar usaha warga untung jelas dan tidak kacau. Tampilan navy dan kuning mustard dengan maskot struk kuning, misi, kejadian lucu, dan laporan keuangan bulanan, diiringi lagu tema KAMO versi pop, dangdut koplo dan funkot, efek suara, dan suara tokoh yang berbicara. Ada menu Anggaran, Statistik, Peta data, dan Penasihat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ceria, kampung kota Indonesia, lucu seperti seri clay KAMO
+   IDEA: sebuah tablet kasir KAMO yang isinya diorama kota mini
+   PICTURE: peta isometrik kota yang hidup — rumah tumbuh, motor lewat, Kamo melayang di atas toko
+   COLOUR and TYPE: navy KAMO #141B2D + kuning mustard #E2B93B, rumput hijau; Baloo 2 + Nunito
+   LAYOUT: bar status di atas, peta besar, palet alat di bawah, panel misi & kabar di samping (tumpuk di HP) */
+:root{color-scheme:light dark;--navy:#141B2D;--navy2:#1D2740;--navy3:#2A3655;--mus:#E2B93B;--mus2:#F3D27A;--ink:#F4F1E8;--dim:#A9B2C8;--red:#E8604C;--grn:#5BC07A;
+--panel:light-dark(#FFFDF6,#1D2740);--pink:light-dark(#141B2D,#F4F1E8);--pdim:light-dark(#59617A,#A9B2C8);--line:light-dark(#E6DFC9,#2A3655);--bg:light-dark(#F3EEDF,#0E1322)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--pink);font:15px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100dvh}
+.menu{background:var(--navy2);display:flex;gap:4px;padding:4px 10px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.menu b{flex:none;font:800 17px 'Baloo 2',sans-serif;color:var(--mus);margin-right:10px;white-space:nowrap}
+.menu button{flex:none;background:transparent;color:var(--ink);border:0;border-radius:8px;padding:0 12px;height:40px;font-weight:700;font-size:14px}
+.menu button:hover,.menu button.on{background:var(--navy3)}
+.bottom{background:var(--navy)}
+.cats{display:flex;gap:4px;padding:6px 10px 0;overflow-x:auto;scrollbar-width:none}
+.cats button{flex:none;height:36px;padding:0 14px;border-radius:10px 10px 0 0;border:0;background:transparent;color:var(--dim);font-weight:700;font-size:13px}
+.cats button.on{background:var(--navy2);color:var(--mus)}
+.tool[hidden]{display:none}
+#ovl{position:absolute;left:10px;top:10px;max-width:calc(100% - 80px);background:rgba(20,27,45,.9);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;pointer-events:none}#ovl:empty{display:none}.cityl{position:absolute;left:0;top:0;font:800 12px Nunito,sans-serif;background:rgba(20,27,45,.82);color:#fff;padding:2px 9px;border-radius:999px;pointer-events:none;white-space:nowrap}#ovl b{color:var(--mus)}
+.card{max-height:92dvh;overflow-y:auto}
+.card input[type=range]{width:100%;height:36px;accent-color:var(--mus)}
+.card input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--pink);margin-top:4px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--pink);font-weight:700;min-height:44px}.opts button small{display:block;font-weight:400;color:var(--pdim);pointer-events:none}.opts button.on{border-color:var(--mus);background:light-dark(#FBF3D6,#2A3655)}
+.chart{display:block;width:100%;height:70px;background:light-dark(#F6F0DE,#25304D);border-radius:8px}
+header{background:var(--navy);color:var(--ink);display:flex;align-items:center;gap:14px;padding:8px 14px;flex-wrap:wrap}
+.logo{font:800 28px/1 'Baloo 2',sans-serif;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo b{color:var(--mus)}.logo small{font:600 13px Nunito;color:var(--dim)}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.st{background:var(--navy2);border-radius:10px;padding:4px 10px;display:flex;flex-direction:column;line-height:1.15}
+.st span{font-size:11px;color:var(--dim)}.st b{font:700 16px 'Baloo 2';white-space:nowrap}
+.st.money b{color:var(--mus)}
+.spd{display:flex;gap:4px}
+.spd button{background:var(--navy2);color:var(--ink);border:0;border-radius:8px;min-width:40px;height:40px;font-weight:700}
+.spd button.on{background:var(--mus);color:var(--navy)}
+.mus{display:flex;gap:4px;align-items:center}.mus button{background:var(--navy2);color:var(--ink);border:0;border-radius:8px;height:40px;padding:0 10px;font-weight:700;font-size:13px;white-space:nowrap}.mus #mBtn.on,.mus #fBtn.on{background:var(--mus);color:var(--navy)}
+@media(max-width:1150px){.logo small{display:none}}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+.map{position:relative;background:radial-gradient(circle at 50% 35%,#3b6ea8,#1b2c4f 55%,#141B2D 90%);overflow:hidden;touch-action:none}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(20,27,45,.85);color:var(--ink);font-size:20px;font-weight:800}
+.tip{position:absolute;left:10px;bottom:10px;max-width:min(420px,calc(100% - 20px));background:rgba(20,27,45,.92);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;pointer-events:none;border-left:4px solid var(--mus)}
+.tip:empty{display:none}
+#fl{position:absolute;inset:0;pointer-events:none;overflow:hidden}#fl span{position:absolute;left:0;top:0;font:800 16px 'Baloo 2',sans-serif;color:var(--mus);white-space:nowrap;text-shadow:0 0 3px #141B2D,1px 0 0 #141B2D,-1px 0 0 #141B2D,0 1px 0 #141B2D,0 -1px 0 #141B2D}#fl span.bad{color:#ff8a75}#fl span.say{font:700 13px Nunito,sans-serif;color:#141B2D;background:#fff;border-radius:10px;padding:3px 9px;text-shadow:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.ch li{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.25}.ch svg{flex:none;width:42px;height:42px;border-radius:50%}.ch b{display:block}.ch small{color:var(--pdim);font-size:12px}
+.tip b{color:var(--mus)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+h2{font:800 19px/1.1 'Baloo 2';margin:0 0 6px}
+.adv{display:flex;gap:10px;align-items:flex-start;background:var(--navy);color:var(--ink);border-radius:14px;padding:12px}
+.adv svg{flex:none;width:52px;height:64px}
+.adv p{margin:0;font-size:14px}.adv b{color:var(--mus)}
+.ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ms li{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:6px 8px;border-radius:8px;background:light-dark(#F6F0DE,#25304D)}
+.ms li i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--pdim);margin-top:1px}
+.ms li.ok{opacity:.6}.ms li.ok i{background:var(--grn);border-color:var(--grn)}
+.ms li.cur{outline:2px solid var(--mus)}
+.ms small{display:block;color:var(--pdim);font-size:12px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.log li{padding:6px 8px;border-radius:8px;border-left:4px solid var(--line);background:light-dark(#FBF8EE,#202A45)}
+.log li.bad{border-color:var(--red)}.log li.good{border-color:var(--mus)}
+.log em{font-style:normal;color:var(--pdim);font-size:12px;display:block}
+.bar{display:flex;gap:8px;align-items:center;margin-top:2px}
+.bar div{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar div span{display:block;height:100%;background:var(--mus)}
+.rowb{display:flex;gap:6px;flex-wrap:wrap}
+.rowb button{border:1px solid var(--line);background:transparent;color:var(--pink);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:700;font-size:13px}
+nav.tools{background:var(--navy);display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:thin}
+.tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:86px;min-height:74px;padding:6px 4px;border-radius:12px;border:2px solid transparent;background:var(--navy2);color:var(--ink);font-size:12px;font-weight:700;line-height:1.1}
+.tool canvas{width:38px;height:30px}
+.tool small{color:var(--mus2);font-weight:600;font-size:11px}
+.tool.on{border-color:var(--mus);background:var(--navy3)}
+.tool:disabled{opacity:.35;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(10,14,25,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.card{background:var(--panel);color:var(--pink);border-radius:18px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.card h3{font:800 26px/1.1 'Baloo 2';margin:0 0 8px}
+.card .go{background:var(--mus);color:var(--navy);border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:16px;margin-top:12px;min-height:44px}
+.card table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.card td{padding:4px 0;border-bottom:1px solid var(--line)}.card td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--mus);color:var(--navy);font-weight:800;padding:10px 16px;border-radius:12px;z-index:8;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:opacity .3s;max-width:90vw;text-align:center}
+.toast:empty{opacity:0;pointer-events:none}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 34%}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){header{gap:8px;padding:6px 10px}.logo{font-size:22px}.logo small{display:none}.st{padding:3px 7px}.st b{font-size:14px}.stats{margin-left:0;order:3;width:100%}.spd{margin-left:auto}.tool{width:74px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">kam<b>o</b> <span style="font-weight:700">Kota</span><small>Kasir rapi, untung jelas.</small></div>
+  <div class="stats">
+    <div class="st money"><span>Kas kota</span><b id="sMoney">-</b></div>
+    <div class="st"><span>Warga</span><b id="sPop">0</b></div>
+    <div class="st"><span>Bahagia</span><b id="sHap">-</b></div>
+    <div class="st"><span>Usaha pakai KAMO</span><b id="sKamo">0/0</b></div>
+    <div class="st"><span>Tanggal</span><b id="sDate">-</b></div>
+  </div>
+  <div class="mus" role="group" aria-label="Musik"><button id="mBtn" title="Musik nyala/mati" aria-pressed="false">♪ Musik</button><button id="mTrk" title="Ganti lagu" aria-label="Ganti lagu">⇄</button><button id="fBtn" title="Efek suara dan suara tokoh nyala/mati" aria-pressed="true" class="on">Suara</button></div>
+  <div class="spd" role="group" aria-label="Kecepatan">
+    <button data-s="0" title="Jeda">❚❚</button><button data-s="1" class="on" title="Normal">▶</button><button data-s="3" title="Cepat">▶▶</button>
+  </div>
+</header>
+<nav class="menu" id="menu" aria-label="Menu kota"><b id="cname">Kota KAMO</b><button data-m="city">Kota</button><button data-m="budget">Anggaran</button><button data-m="stats">Statistik</button><button data-m="ov" id="mOv">Peta data</button><button data-m="adv">Penasihat</button></nav>
+<main>
+  <div class="map" id="map"><canvas id="cv"></canvas><div id="fl"></div><div id="ovl"></div>
+    <div class="zoom"><button id="zin" aria-label="Perbesar">+</button><button id="zout" aria-label="Perkecil">−</button><button id="zl" aria-label="Putar kiri" title="Putar kiri (Q)">⟲</button><button id="zr" aria-label="Putar kanan" title="Putar kanan (E)">⟳</button><button id="zc" aria-label="Pusatkan" style="font-size:15px">⌂</button></div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <aside>
+    <div class="adv"><svg viewBox="0 0 52 64" aria-hidden="true"><path d="M8 4h36a4 4 0 0 1 4 4v46l-6.6-5-6.6 5-6.8-5-6.8 5-6.6-5L4 54V8a4 4 0 0 1 4-4z" fill="#E2B93B"/><circle cx="19" cy="24" r="3.4" fill="#141B2D"/><circle cx="33" cy="24" r="3.4" fill="#141B2D"/><path d="M16 32q10 9 20 0" stroke="#141B2D" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4 34l-5 6M48 34l5 6" stroke="#141B2D" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <p id="advice"><b>Kamo:</b> Halo, Pak Wali Kota! Mulai dari jalan dulu, lalu rumah warga di pinggirnya.</p></div>
+    <section><h2>Misi kota</h2><ul class="ms" id="missions"></ul></section>
+    <section><h2>Lima tokoh KAMO</h2><ul class="ch" id="chars"></ul></section>
+    <section><h2>Kabar kota</h2><ul class="log" id="log"></ul></section>
+    <section hidden><h2>Data</h2><div class="rowb"><button id="bSave">Simpan</button><button id="bReport">Laporan bulan lalu</button><button id="bNew">Kota baru</button></div></section>
+  </aside>
+</main>
+<div class="bottom"><div class="cats" id="cats" role="tablist" aria-label="Kategori alat"></div><nav class="tools" id="tools" aria-label="Alat bangun"></nav></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" hidden><div class="card" id="mcard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const NX=128, NY=60, SC=(NX-3)/9.5, TW=64, TH=32, SAVE='kotaKamo.v1';
+const rp=v=>{const a=Math.abs(v),s=v<0?'-':'';if(a>=1e9)return s+'Rp'+(a/1e9).toFixed(1).replace('.',',')+' M';if(a>=1e6)return s+'Rp'+(a/1e6).toFixed(a>=1e7?1:2).replace('.',',')+' jt';return s+'Rp'+Math.round(a).toLocaleString('id-ID')};
+const B={
+  look:{n:'Lihat',c:0,d:'Lihat info & geser peta'},
+  road:{n:'Jalan',c:100e3,d:'Semua bangunan butuh akses jalan'},
+  raya:{n:'Jalan Raya',c:250e3,d:'Usaha di sampingnya 25% lebih ramai'},
+  jembatan:{n:'Jembatan',c:400e3,d:'Jalan di atas sungai atau laut'},
+  house:{n:'Rumah',c:500e3,d:'Warga tinggal & bayar iuran'},
+  park:{n:'Taman',c:800e3,d:'Warga sekitar lebih bahagia'},
+  warung:{n:'Warung',c:1.5e6,d:'Warung kelontong warga',own:'Pemilik warung',price:2500,cap:40,col:'#3FA06A'},
+  cafe:{n:'Cafe',c:3e6,d:'Cafe kopi susu',own:'Pemilik cafe',price:5000,cap:30,col:'#B5652E',need:40},
+  bengkel:{n:'Bengkel',c:4e6,d:'Bengkel motor',own:'Pemilik bengkel',price:12000,cap:14,col:'#3D5A9E',need:80},
+  bakso:{n:'Bakso',c:1.8e6,d:'Warung bakso & mi ayam',own:'Pemilik warung bakso',price:3500,cap:35,col:'#E67E22',need:20},
+  toko:{n:'Toko',c:2.5e6,d:'Toko sembako, pembeli banyak',own:'Pemilik toko',price:4000,cap:45,col:'#D9534F',need:30},
+  barber:{n:'Barber',c:2e6,d:'Pangkas rambut',own:'Pemilik barber',price:8000,cap:16,col:'#2E86C1',need:60},
+  laundry:{n:'Laundry',c:3.5e6,d:'Laundry kiloan',own:'Pemilik laundry',price:7000,cap:22,col:'#17A2B8',need:120},
+  konter:{n:'Konter HP',s:'KONTER',c:2.8e6,d:'Konter pulsa & aksesori HP',own:'Pemilik konter',price:6000,cap:26,col:'#8E44AD',need:50},
+  fotokopi:{n:'Fotokopi',c:2.2e6,d:'Fotokopi & alat tulis',own:'Pemilik fotokopi',price:3000,cap:40,col:'#34495E',need:70},
+  salon:{n:'Salon',c:3.2e6,d:'Salon kecantikan',own:'Pemilik salon',price:11000,cap:15,col:'#E84393',need:100},
+  apotek:{n:'Apotek',c:5e6,d:'Apotek & toko obat',own:'Pemilik apotek',price:10000,cap:24,col:'#27AE60',need:150},
+  resto:{n:'Rumah Makan',s:'MAKAN',c:6e6,d:'Rumah makan keluarga, untung besar',own:'Pemilik rumah makan',price:9000,cap:40,col:'#C0392B',need:180},
+  sekolah:{n:'Sekolah',c:5e6,d:'Warga sekitar lebih bahagia',need:60,up:60e3,hp:10,wc:'#F7E2B5',rc:'#C8553D'},
+  masjid:{n:'Masjid',c:7e6,d:'Tempat ibadah, warga lebih tenteram',need:100,up:50e3,hp:10,wc:'#ffffff'},
+  puskesmas:{n:'Puskesmas',c:6e6,d:'Warga sekitar sehat & bahagia',need:120,up:80e3,hp:10,wc:'#ffffff'},
+  polisi:{n:'Pos Polisi',c:4.5e6,d:'Warga sekitar merasa aman',need:140,up:70e3,hp:8,wc:'#CBD3E1',rc:'#27365e'},
+  pasar:{n:'Pasar',c:8e6,d:'Pasar rakyat: usaha sekitar 15% lebih ramai',need:200,up:90e3,hp:6,wc:'#F3E2B8',rc:'#B4533F'},
+  stadion:{n:'Stadion',c:20e6,d:'Kebanggaan kota, warga jauh lebih bahagia',need:350,up:200e3,hp:14,wc:'#D9DDE6'},
+  kamo:{n:'Pasang KAMO',c:350e3,d:'Tablet+printer+laci. Rp35rb/bulan'},
+  tower:{n:'Menara KAMO',c:15e6,d:'Ikon kota: bahagia & laris',need:250},
+  bull:{n:'Gusur',c:20e3,d:'Hapus bangunan / pohon'}
+};
+const SHOPS=['warung','cafe','bengkel','toko','barber','laundry','resto','bakso','konter','fotokopi','salon','apotek'],CIVIC=['sekolah','puskesmas','masjid','polisi','pasar','stadion'],PAINT=['road','raya','jembatan','bull'];
+let S, cam={tx:0,tz:0,yaw:.785,pitch:.72,dist:50}, tool='road', speed=1, hover=null, cars=[], floats=[], lastReport=null;
+const cv=document.getElementById('cv'), mapEl=document.getElementById('map');
+
+function rnd(a){return Math.floor(Math.random()*a)}
+const JAVA=[[105.25,-6.8],[105.8,-6.5],[106.05,-5.9],[106.4,-6],[106.8,-6.1],[107,-5.93],[107.65,-6.2],[108.2,-6.25],[108.6,-6.75],[109.1,-6.85],[109.7,-6.88],[110.4,-6.95],[110.6,-6.45],[111.05,-6.45],[111.1,-6.7],[111.7,-6.75],[112.1,-6.9],[112.6,-6.9],[112.75,-7.2],[112.85,-7.6],[113.4,-7.72],[114,-7.62],[114.4,-7.75],[114.45,-8.2],[114.6,-8.75],[114.2,-8.62],[113.7,-8.5],[113,-8.3],[112.6,-8.42],[112,-8.3],[111.4,-8.27],[110.8,-8.2],[110.3,-8],[109.6,-7.8],[109,-7.73],[108.5,-7.8],[107.8,-7.7],[107.2,-7.45],[106.5,-7.4],[106.5,-7],[106,-6.85],[105.5,-6.85]];
+const MADURA=[[113.1,-7.02],[113.2,-6.88],[113.9,-6.88],[114.12,-7],[113.9,-7.14],[113.4,-7.25],[113.14,-7.22]];
+const KOTA=[['Jakarta',106.83,-6.25,1],['Bandung',107.6,-6.92,1],['Cirebon',108.55,-6.8,0],['Semarang',110.42,-7.05,1],['Yogyakarta',110.37,-7.85,1],['Solo',110.83,-7.57,0],['Surabaya',112.7,-7.27,1],['Malang',112.63,-7.98,0]];
+const GUNUNG=[[106.98,-6.78],[109.2,-7.24],[110.45,-7.54],[111.19,-7.63],[112.95,-8.08],[114.2,-8.08]];
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function mapJawa(g){const cities=[],N4=[[1,0],[0,1],[-1,0],[0,-1]];
+  g.forEach((c,i)=>{const lo=105.1+((i%NX)-1)/SC,la=-7.3-(((i/NX)|0)+.5-NY/2)/SC;if(inPoly(lo,la,MADURA))c.md=1;else if(!inPoly(lo,la,JAVA))c.t='water'});
+  const snap=(lo,la)=>{const fx=(lo-105.1)*SC+1,fy=(-7.3-la)*SC+NY/2-.5;let b=-1,bd=1e9;g.forEach((c,i)=>{if(c.t!=='grass'||c.md)return;const d=(i%NX-fx)**2+(((i/NX)|0)-fy)**2;if(d<bd){bd=d;b=i}});return b};
+  GUNUNG.forEach(([lo,la],k)=>{const c=g[snap(lo,la)];c.t='gunung';c.v=k%2?.8:.3});
+  const path=(a,b)=>{const prev=new Int32Array(NX*NY).fill(-1),q=[a];prev[a]=a;for(let h=0;h<q.length;h++){const i=q[h];if(i===b)break;const x=i%NX,y=(i/NX)|0;for(const [dx,dy] of N4){const X=x+dx,Y=y+dy,j=Y*NX+X;if(X<0||Y<0||X>=NX||Y>=NY||prev[j]>=0||g[j].t==='water'||g[j].t==='gunung'||g[j].md)continue;prev[j]=i;q.push(j)}}
+    const out=[];if(prev[b]<0)return out;for(let i=b;i!==a;i=prev[i])out.push(i);out.push(a);return out};
+  const lay=(a,b,r)=>path(a,b).forEach(i=>{if(g[i].t!=='road'||r>(g[i].r||0))Object.assign(g[i],{t:'road',r})});
+  const ix={};KOTA.forEach(([n,lo,la])=>{ix[n]=snap(lo,la);cities.push({n,x:ix[n]%NX,y:(ix[n]/NX)|0})});
+  lay(ix.Jakarta,ix.Cirebon,2);lay(ix.Cirebon,ix.Semarang,2);lay(ix.Semarang,ix.Surabaya,2);
+  lay(ix.Jakarta,ix.Bandung,0);lay(ix.Bandung,ix.Yogyakarta,0);lay(ix.Yogyakarta,ix.Solo,0);lay(ix.Solo,ix.Semarang,0);lay(ix.Surabaya,ix.Malang,0);
+  // Jembatan Suramadu: celah laut tersempit antara Jawa dan Madura
+  let best=null;for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){if(!g[y*NX+x].md)continue;let k=x-1,n=0;while(k>=0&&g[y*NX+k].t==='water'){k--;n++}if(k>=0&&n>1&&n<10&&!g[y*NX+k].md&&g[y*NX+k].t!=='gunung'&&(!best||n<best.n))best={y,x,k,n}}
+  if(best){for(let x=best.k+1;x<best.x;x++)Object.assign(g[best.y*NX+x],{t:'road',br:1,r:0});g[best.y*NX+best.x].t='road';lay(ix.Surabaya,best.y*NX+best.k,0);cities.push({n:'Jembatan Suramadu',x:best.k+1+(best.n>>1),y:best.y})}
+  let mx=0,my=0,mn=0;g.forEach((c,i)=>{if(c.md){mx+=i%NX;my+=(i/NX)|0;mn++;delete c.md}});if(mn)cities.push({n:'Madura',x:Math.round(mx/mn),y:Math.round(my/mn)});
+  const plant=(ci,t,num,lv)=>{const x0=ci%NX,y0=(ci/NX)|0;let n=0;for(let r=1;r<=4&&n<num;r++)for(let dy=-r;dy<=r&&n<num;dy++)for(let dx=-r;dx<=r&&n<num;dx++){const X=x0+dx,Y=y0+dy;if(X<0||Y<0||X>=NX||Y>=NY)continue;const c=g[Y*NX+X];if(c.t!=='grass')continue;
+      if(N4.some(([a,b])=>X+a>=0&&X+a<NX&&g[(Y+b)*NX+X+a]?.t==='road')){c.t=t;c.lv=lv;c.k=0;n++}}};
+  KOTA.forEach(([n,,,main])=>{if(main)plant(ix[n],'house',8,1)});plant(ix.Jakarta,'warung',1,0);
+  for(let i=0,n=0;i<12000&&n<380;i++){const c=g[rnd(NX*NY)];if(c.t==='grass'){c.t='tree';n++}}
+  return cities}
+function newCity(map='jawa'){
+  const g=[];for(let i=0;i<NX*NY;i++)g.push({t:'grass',v:Math.random()});
+  let cities=[];
+  if(map==='jawa')cities=mapJawa(g);
+  else{let rx=16+rnd(10);for(let y=0;y<NY;y++){g[y*NX+rx].t='water';if(Math.random()<.35)rx=Math.max(2,Math.min(NX-3,rx+(Math.random()<.5?-1:1)));g[y*NX+rx].t='water'}
+    for(let i=0;i<1000;i++){const c=g[rnd(NX*NY)];if(c.t==='grass')c.t='tree'}
+    const my=NY>>1;for(let x=rx+1;x<NX-2;x++){g[my*NX+x].t='road';for(const y of[my-1,my+1]){const c=g[y*NX+x];if(c.t==='tree')c.t='grass'}}}
+  S={g,map,cities,money:map==='jawa'?35e6:25e6,day:1,month:1,year:2026,mi:0,tax:15e3,name:map==='jawa'?'Pulau Jawa':'Kota KAMO',hist:[],log:[],acc:{inc:0,tax:0,up:0,loss:0,kamo:0,shop:0}};
+  addLog(map==='jawa'?'Selamat datang di Pulau Jawa! Jalur Pantura dan Jembatan Suramadu sudah ada. Kembangkan kota-kotanya.':'Kota baru diresmikan! Warga menunggu warung, cafe, dan bengkel pertama.','good');
+}
+const at=(x,y)=>S&&x>=0&&y>=0&&x<NX&&y<NY?S.g[y*NX+x]:null;
+const roadNear=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(x+a,y+b)?.t==='road');
+function around(x,y,r,f){for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.abs(i)+Math.abs(j)>r)continue;const c=at(x+i,y+j);if(c)f(c,x+i,y+j)}}
+function popOf(c){return c.t==='house'?[0,4,10,18,30][c.lv||1]:0}
+function totals(){let pop=0,shops=0,k=0,hs=0,hn=0;S.g.forEach((c,i)=>{pop+=popOf(c);if(SHOPS.includes(c.t)){shops++;if(c.k)k++}if(c.t==='house'){hs+=c.hap||50;hn++}});return{pop,shops,k,hap:hn?Math.round(hs/hn):0}}
+function hapAt(x,y){let h=52+(15e3-(S.tax??15e3))/1e3*1.2;if(!roadNear(x,y))h-=30;around(x,y,4,c=>{if(c.t==='park')h+=8;if(c.t==='tree')h+=1;if(SHOPS.includes(c.t))h+=c.k?7:4});around(x,y,9,c=>{if(c.t==='tower')h+=15});const cv={};around(x,y,6,c=>{if(CIVIC.includes(c.t))cv[c.t]=B[c.t].hp});for(const k in cv)h+=cv[k];return Math.max(0,Math.min(100,h))}
+
+/* ---------- kejadian ---------- */
+const BAD={
+  warung:['Buku utang warung dimakan kambing! Catatan kasbon hilang {r}.','Stok ghaib di warung: catatan bilang ada 20 mi instan, rak kosong. Rugi {r}.','Pelanggan warung: "Nanti bayarnya ya..." Kasbon abadi {r}.','Kasir warung salah kasih kembalian. Kas minus {r}.'],
+  cafe:['Cafe ikut tren es kopi baru, modal habis tak terhitung. Bocor {r}.','Karyawan cafe salah input harga kopi susu jadi Rp500. Rugi {r}.','Pemilik cafe pusing hitung modal pakai kalkulator HP, selisih {r}.'],
+  toko:['Stok beras toko tidak cocok dengan catatan. Selisih {r}.','Harga minyak di toko belum diganti sejak bulan lalu. Rugi {r}.','Nota bon pelanggan toko basah kena hujan. Piutang hilang {r}.'],
+  barber:['Barber lupa catat pelanggan yang bayar nanti. Hilang {r}.','Pomade barber habis tanpa ketahuan, pelanggan batal. Rugi {r}.'],
+  laundry:['Nota laundry tertukar, baju pelanggan salah kirim. Ganti rugi {r}.','Laundry salah timbang kiloan karena dicatat di kertas. Rugi {r}.','Pelanggan laundry klaim sudah bayar, catatan tidak ada. Hilang {r}.'],
+  resto:['Pesanan rumah makan dicatat di kertas, tiga meja lupa ditagih. Rugi {r}.','Bahan dapur rumah makan dibeli dobel karena stok tidak tercatat. Boros {r}.','Kasir rumah makan salah jumlah saat ramai. Selisih {r}.'],
+  bakso:['Gerobak bakso lupa catat berapa mangkok terjual. Selisih {r}.','Pelanggan bakso makan dulu bayar belakangan, catatannya hilang. Rugi {r}.'],
+  konter:['Konter salah catat pulsa yang sudah terkirim. Rugi {r}.','Stok kartu perdana konter tidak cocok dengan buku. Selisih {r}.'],
+  fotokopi:['Fotokopi lupa menagih jilid 20 skripsi. Hilang {r}.','Kertas fotokopi habis tanpa ketahuan, pelanggan pergi. Rugi {r}.'],
+  salon:['Salon lupa mencatat pelanggan creambath. Hilang {r}.','Stok cat rambut salon tidak tercatat, beli dobel. Boros {r}.'],
+  apotek:['Obat di apotek kedaluwarsa karena stok tidak tercatat. Rugi {r}.','Apotek salah harga obat karena daftar harga lama. Selisih {r}.'],
+  bengkel:['Nota servis bengkel hilang, pelanggan klaim garansi palsu. Rugi {r}.','Onderdil bengkel "hilang" lagi! Stok tidak cocok {r}.','Harga busi ditulis di dinding bengkel, salah harga {r}.']
+};
+const GOOD=['Kamo mengingatkan stok {o} sebelum habis. Pelanggan tidak kecewa!','Struk {o} terkirim via WhatsApp pelanggan. Rapi!','Pemilik {o} lihat "Untung hari ini" langsung di tablet KAMO. Senyum lebar!','Laci uang {o} terbuka sendiri, kembalian pas.'];
+function addLog(t,k=''){S.log.unshift({t,k,d:dateStr()});S.log=S.log.slice(0,30);renderLog()}
+function dateStr(){return S?`${S.day}/${S.month}/${S.year}`:''}
+
+/* ---------- simulasi ---------- */
+function tickDay(){
+  const t=totals();
+  S.g.forEach((c,i)=>{
+    const x=i%NX,y=(i/NX)|0;
+    if(c.t==='house'){
+      c.hap=hapAt(x,y);c.lv=c.lv||1;
+      let shopNear=false;around(x,y,7,s=>{if(SHOPS.includes(s.t))shopNear=true});
+      if(c.hap>=50&&roadNear(x,y)&&Math.random()<.07){const max=shopNear?(c.hap>=78?4:c.hap>=62?3:2):2;if(c.lv<max){c.lv++;sfx('grow');floats.push({x,y,t:'+warga',life:60})}}
+      if(c.hap<30&&c.lv>1&&Math.random()<.03)c.lv--;
+    }
+    if(SHOPS.includes(c.t)){
+      const b=B[c.t];c.today=0;
+      if(!roadNear(x,y)){c.msg='Tidak ada akses jalan';return}
+      let near=0,comp=0,ps=1;around(x,y,7,h=>{near+=popOf(h);if(h.t===c.t)comp++;if(h.t==='pasar')ps=1.15});
+      if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,d])=>{const q=at(x+a,y+d);return q&&q.t==='road'&&q.r===2}))ps*=1.25;
+      const cust=Math.round(Math.min(b.cap,near*.35/comp)*ps);
+      let profit=cust*b.price*.4;
+      if(c.k){let tw=false;around(x,y,9,h=>{if(h.t==='tower')tw=true});profit*=tw?1.3:1.15}
+      else{ // bocor karena catat manual
+        const leak=profit*(.15+Math.random()*.2);profit-=leak;S.acc.loss+=leak;
+        if(cust>0&&Math.random()<.035){const r=Math.round((150e3+Math.random()*450e3)/1e3)*1e3;S.money-=r;S.acc.loss+=r;
+          const arr=BAD[c.t];addLog(arr[rnd(arr.length)].replace('{r}',rp(r)),'bad');floats.push({x,y,t:'-'+rp(r),life:80,bad:1});sfx('bad');setAdvice(`<b>Kamo:</b> Aduh, ${b.n.toLowerCase()} ini masih nyatat manual. Pasang KAMO biar kejadian kayak gini nggak terulang!`)}
+      }
+      if(c.k&&cust>0&&Math.random()<.012){addLog(GOOD[rnd(GOOD.length)].replace('{o}',b.n.toLowerCase()),'good');sfx('good')}
+      c.today=Math.round(profit);c.cust=cust;c.msg='';
+      S.money+=c.today;S.acc.inc+=c.today;
+    }
+  });
+  S.day++;
+  if(S.day>30){endMonth(t)}
+  checkMissions();updateHUD();
+}
+function endMonth(t){
+  const {up,kamo,shop}=costs(),tax=t.pop*(S.tax??15e3)*(t.hap>=50?1:.7);
+  S.money+=tax-up-kamo-shop;
+  sfx('month');lastReport={m:S.month,y:S.year,inc:S.acc.inc,tax,up,kamo,shop,loss:S.acc.loss,pop:t.pop};
+  S.acc={inc:0,tax:0,up:0,loss:0};(S.hist??=[]).push({pop:t.pop,money:Math.round(S.money),hap:t.hap});if(S.hist.length>60)S.hist.shift();
+  addLog(`Tutup buku bulan ${S.month}: iuran warga ${rp(tax)}, biaya kota ${rp(up+shop+kamo)}.`,'');
+  if(lastReport.loss>200e3)setAdvice(`<b>Kamo:</b> Bulan ini uang bocor ${rp(lastReport.loss)} gara-gara catatan manual. Sayang banget!`);
+  S.day=1;S.month++;if(S.month>12){S.month=1;S.year++}
+  save(true);
+  if(S.money<0)toast('Kas kota minus! Kurangi bangun, tambah usaha pakai KAMO.');
+}
+
+/* ---------- misi ---------- */
+const MIS=[
+  {t:'Bangun 6 rumah di pinggir jalan',h:'Rumah butuh jalan di sebelahnya',ok:()=>S.g.filter(c=>c.t==='house').length>=6,rw:1e6},
+  {t:'Buka warung pertama',h:'Warung menarik pembeli dari rumah sekitar',ok:()=>S.g.some(c=>c.t==='warung'),rw:1e6},
+  {t:'Pasang KAMO di warung',h:'Pilih alat "Pasang KAMO" lalu klik warung',ok:()=>S.g.some(c=>c.t==='warung'&&c.k),rw:1.5e6},
+  {t:'Capai 40 warga lalu buka cafe',h:'Taman bikin rumah naik level',ok:()=>S.g.some(c=>c.t==='cafe'),rw:2e6},
+  {t:'3 usaha sudah pakai KAMO',h:'Kasir rapi, untung jelas',ok:()=>totals().k>=3,rw:3e6},
+  {t:'Capai 80 warga dan buka bengkel',h:'Bengkel untung besar per pelanggan',ok:()=>S.g.some(c=>c.t==='bengkel'),rw:3e6},
+  {t:'Bangun Menara KAMO (butuh 250 warga)',h:'Usaha KAMO di sekitarnya makin laris',ok:()=>S.g.some(c=>c.t==='tower'),rw:5e6},
+  {t:'Buka toko dan barber',h:'Toko terbuka di 30 warga, barber di 60',ok:()=>S.g.some(c=>c.t==='toko')&&S.g.some(c=>c.t==='barber'),rw:3e6},
+  {t:'Bangun sekolah dan puskesmas',h:'Fasilitas umum bikin warga bahagia',ok:()=>S.g.some(c=>c.t==='sekolah')&&S.g.some(c=>c.t==='puskesmas'),rw:4e6},
+  {t:'Buka laundry dan rumah makan, pasang KAMO di keduanya',h:'Laundry di 120 warga, rumah makan di 180',ok:()=>S.g.some(c=>c.t==='laundry'&&c.k)&&S.g.some(c=>c.t==='resto'&&c.k),rw:5e6},
+  {t:'Bangun jalan raya dan jembatan',h:'Jalan raya bikin usaha ramai, jembatan menyeberangi air',ok:()=>S.g.some(c=>c.r===2)&&S.g.some(c=>c.br),rw:3e6},
+  {t:'Buka bakso, konter HP, dan apotek',h:'Bakso di 20 warga, konter di 50, apotek di 150',ok:()=>['bakso','konter','apotek'].every(k=>S.g.some(c=>c.t===k)),rw:4e6},
+  {t:'Bangun masjid dan pasar',h:'Masjid di 100 warga, pasar di 200',ok:()=>S.g.some(c=>c.t==='masjid')&&S.g.some(c=>c.t==='pasar'),rw:5e6},
+  {t:'Kota 600 warga, semua usaha pakai KAMO',h:'Jadilah kota UMKM paling rapi!',ok:()=>{const t=totals();return t.pop>=600&&t.shops>0&&t.k===t.shops},rw:10e6}
+];
+function checkMissions(){
+  while(S.mi<MIS.length&&MIS[S.mi].ok()){const m=MIS[S.mi];S.money+=m.rw;S.mi++;toast(`Misi selesai! Hadiah ${rp(m.rw)}`);if(mOn)playJingle();else sfx('mission');addLog(`Misi selesai: ${m.t}. Hadiah ${rp(m.rw)}.`,'good');
+    if(S.mi===MIS.length)showModal(`<h3>Kota UMKM Juara! 🏆</h3><p>Semua usaha di kotamu sudah pakai KAMO. Kasir rapi, untung jelas! Kamu boleh lanjut membangun sesukanya.</p><button class="go" data-close>Lanjut main</button>`);
+    else setAdvice(`<b>Kamo:</b> Mantap! Misi berikutnya: ${MIS[S.mi].t}.`)}
+  renderMissions();
+}
+function renderMissions(){document.getElementById('missions').innerHTML=MIS.map((m,i)=>`<li class="${i<S.mi?'ok':i===S.mi?'cur':''}"><i></i><div>${m.t}<small>${m.h} · hadiah ${rp(m.rw)}</small></div></li>`).join('')}
+function renderLog(){document.getElementById('log').innerHTML=S.log.slice(0,14).map(l=>`<li class="${l.k}"><em>${l.d}</em>${l.t}</li>`).join('')}
+
+/* ---------- aksi ---------- */
+function canUse(k){const n=B[k].need;return !n||totals().pop>=n}
+function apply(x,y,quiet){syncNow=true;
+  const c=at(x,y);if(!c)return;const b=B[tool];
+  if(tool==='look'){inspect(x,y);return}
+  if(tool==='bull'){if(c.t==='grass'||c.t==='water')return;if(c.t==='gunung'){if(!quiet)toast('Gunung tidak bisa digusur');return}if(S.money<b.c)return noMoney();S.money-=b.c;Object.assign(c,{t:c.br?'water':'grass',k:0,lv:0,r:0,br:0});sfx('bull');updateHUD();return}
+  if(tool==='kamo'){
+    if(!SHOPS.includes(c.t)){if(!quiet)toast('Pilih warung, cafe, atau bengkel');return}
+    if(c.k){if(!quiet)toast('Usaha ini sudah pakai KAMO');return}
+    if(S.money<b.c)return noMoney();S.money-=b.c;c.k=1;sfx('kamo');setTimeout(()=>{floats.push({x,y,t:'Permisi… saya catat, ya?',life:170,say:1});voice('kamo',0,0)},450);floats.push({x,y,t:'KAMO!',life:90});
+    addLog(`${B[c.t].own} pasang KAMO: tablet, printer struk, dan laci uang nyambung. Mulai Rp35.000/bulan.`,'good');
+    setAdvice(`<b>Kamo:</b> Asyik! ${B[c.t].n} ini sekarang tidak bocor lagi. Untung hari ini langsung kelihatan.`);
+    updateHUD();checkMissions();return}
+  if(tool==='jembatan'){if(c.t!=='water'){if(!quiet&&!c.br)toast('Jembatan hanya bisa dibangun di atas air');return}if(S.money<b.c)return noMoney();S.money-=b.c;Object.assign(c,{t:'road',br:1,r:0});sfx('road');updateHUD();checkMissions();return}
+  if(tool==='raya'&&c.t==='road'){if(c.br||c.r===2)return;if(S.money<b.c)return noMoney();S.money-=b.c;c.r=2;sfx('road');updateHUD();checkMissions();return}
+  if(c.t!=='grass'){if(!quiet&&c.t!==tool)toast(c.t==='tree'?'Gusur pohon dulu':c.t==='water'?'Di atas air hanya bisa Jembatan':c.t==='gunung'?'Tidak bisa membangun di gunung':'Lahan sudah terpakai');return}
+  if(!canUse(tool)){toast(`${b.n} butuh minimal ${b.need} warga`);return}
+  if(S.money<b.c)return noMoney();
+  if(tool!=='road'&&tool!=='raya'&&!roadNear(x,y)&&!quiet)toast('Catatan: bangunan ini belum punya akses jalan');
+  S.money-=b.c;c.t=tool==='raya'?'road':tool;c.r=tool==='raya'?2:0;c.br=0;c.lv=tool==='house'?1:0;c.k=0;sfx(tool==='road'||tool==='raya'?'road':'build');
+  if(SHOPS.includes(tool)){addLog(`${b.own} buka ${b.n.toLowerCase()} baru. Masih nyatat di buku tulis lecek...`);setAdvice(`<b>Kamo:</b> ${b.own} masih catat manual. Uangnya bisa bocor! Pakai alat "Pasang KAMO" ya.`)}
+  updateHUD();checkMissions();
+}
+function noMoney(){sfx('err');toast('Kas kota tidak cukup')}
+function inspect(x,y){
+  const c=at(x,y);if(!c)return;let h='';
+  if(c.t==='house')h=`<b>Rumah level ${c.lv}</b> · ${popOf(c)} warga · bahagia ${c.hap??hapAt(x,y)}%${roadNear(x,y)?'':' · <b>tanpa jalan!</b>'}`;
+  else if(SHOPS.includes(c.t)){const b=B[c.t];h=`<b>${b.n}</b> · ${c.k?'pakai KAMO ✓':'masih catat manual ✗'}<br>${c.msg||`Pelanggan/hari ${c.cust??0} · untung hari ini ${rp(c.today||0)}`}`}
+  else if(CIVIC.includes(c.t))h=`<b>${B[c.t].n}</b> · warga dalam 6 petak lebih bahagia${roadNear(x,y)?'':' · <b>tanpa jalan!</b>'}`;
+  else if(c.t==='tower')h='<b>Menara KAMO</b> · usaha ber-KAMO di sekitar makin laris, warga lebih bahagia';
+  else h={road:c.br?'Jembatan':c.r===2?'Jalan raya · usaha di sampingnya 25% lebih ramai':'Jalan kota',park:'Taman warga',tree:'Pohon (gusur Rp20.000)',water:'Air · bisa diseberangi dengan Jembatan',grass:'Lahan kosong',gunung:'Gunung · tidak bisa dibangun'}[c.t];
+  document.getElementById('tip').innerHTML=h;
+}
+let toastT;function toast(t){const e=document.getElementById('toast');e.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>e.textContent='',2400)}
+function setAdvice(h){document.getElementById('advice').innerHTML=h}
+function updateHUD(){const t=totals();
+  document.getElementById('sMoney').textContent=rp(S.money);document.getElementById('sMoney').style.color=S.money<0?'#E8604C':'';
+  document.getElementById('sPop').textContent=t.pop.toLocaleString('id-ID');
+  document.getElementById('sHap').textContent=t.hap?t.hap+'%':'-';
+  document.getElementById('sKamo').textContent=`${t.k}/${t.shops}`;
+  document.getElementById('sDate').textContent=`${S.day} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][S.month-1]} ${S.year}`;
+  document.querySelectorAll('.tool').forEach(b=>{b.disabled=!canUse(b.dataset.k)});document.getElementById('cname').textContent=S.name||'Kota KAMO';renderChars();
+}
+function save(q){try{localStorage.setItem(SAVE,JSON.stringify(S));if(!q)toast('Kota tersimpan')}catch(e){if(!q)toast('Browser tidak bisa menyimpan')}}
+function load(){try{const d=JSON.parse(localStorage.getItem(SAVE));if(d&&d.g&&d.g.length===NX*NY){S=d;return true}}catch(e){}return false}
+function showModal(h){document.getElementById('mcard').innerHTML=h;document.getElementById('modal').hidden=false}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.dataset.music!==undefined)musicOn(true);if(e.target.dataset.close!==undefined||e.target.id==='modal'){document.getElementById('modal').hidden=true;if(e.target.dataset.new!==undefined){newCity(e.target.dataset.new||'jawa');floats.forEach(f=>f.el&&f.el.remove());floats=[];setAdvice('<b>Kamo:</b> Halo, Pak Wali Kota! Mulai dari jalan dulu, lalu rumah warga di pinggirnya.');startView();renderMissions();updateHUD()}}});
+
+/* ---------- gambar ---------- */
+function shade(hex,f){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<1?v*f:v+(255-v)*(f-1))));return`rgb(${m(r)},${m(g)},${m(b)})`}
+function diamond(c,sx,sy,col,w=TW,h=TH){c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+w/2,sy+h/2);c.lineTo(sx,sy+h);c.lineTo(sx-w/2,sy+h/2);c.closePath();c.fillStyle=col;c.fill()}
+function box(c,sx,sy,w,d,hgt,col){ // sx,sy = titik atas dari tapak; w lebar tapak (proporsi tile)
+  const hw=TW/2*w,hh=TH/2*w,top=sy+TH/2*(1-w);
+  const cx=sx,cy=top;
+  c.beginPath();c.moveTo(cx-hw,cy+hh);c.lineTo(cx,cy+2*hh);c.lineTo(cx,cy+2*hh-hgt);c.lineTo(cx-hw,cy+hh-hgt);c.closePath();c.fillStyle=shade(col,.78);c.fill();
+  c.beginPath();c.moveTo(cx+hw,cy+hh);c.lineTo(cx,cy+2*hh);c.lineTo(cx,cy+2*hh-hgt);c.lineTo(cx+hw,cy+hh-hgt);c.closePath();c.fillStyle=shade(col,.6);c.fill();
+  diamond(c,cx,cy-hgt,shade(col,1.08),hw*2,hh*2);
+  return {cx,cy:cy-hgt,hw,hh};
+}
+function roof(c,t,col){ // atap pelana
+  c.beginPath();c.moveTo(t.cx-t.hw,t.cy+t.hh);c.lineTo(t.cx,t.cy+2*t.hh);c.lineTo(t.cx+t.hw*.0,t.cy+t.hh-14+t.hh);c.lineTo(t.cx-t.hw,t.cy+t.hh-14);c.closePath();c.fillStyle=shade(col,.85);c.fill();
+  c.beginPath();c.moveTo(t.cx-t.hw,t.cy+t.hh-14);c.lineTo(t.cx,t.cy-14);c.lineTo(t.cx+t.hw,t.cy+t.hh);c.lineTo(t.cx,t.cy+2*t.hh-14);c.closePath();c.fillStyle=col;c.fill();
+  c.beginPath();c.moveTo(t.cx,t.cy+2*t.hh);c.lineTo(t.cx+t.hw,t.cy+t.hh);c.lineTo(t.cx,t.cy+2*t.hh-14);c.closePath();c.fillStyle=shade(col,.65);c.fill();
+}
+function mascot(c,x,y,s,bob){y+=Math.sin(bob)*3;c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,26-Math.sin(bob)*3,9,3,0,0,7);c.fill();
+  c.beginPath();c.moveTo(-9,-14);c.lineTo(9,-14);c.quadraticCurveTo(11,-14,11,-12);c.lineTo(11,10);c.lineTo(7.3,7);c.lineTo(3.6,10);c.lineTo(0,7);c.lineTo(-3.6,10);c.lineTo(-7.3,7);c.lineTo(-11,10);c.lineTo(-11,-12);c.quadraticCurveTo(-11,-14,-9,-14);
+  c.fillStyle='#E2B93B';c.fill();c.strokeStyle='#141B2D';c.lineWidth=1.2;c.stroke();
+  c.fillStyle='#141B2D';c.beginPath();c.arc(-4,-5,1.7,0,7);c.arc(4,-5,1.7,0,7);c.fill();
+  c.beginPath();c.arc(0,-1,4,.2,Math.PI-.2);c.lineWidth=1.6;c.stroke();c.restore()}
+function tree(c,sx,sy,v){const cx=sx+(v-.5)*14,cy=sy+TH/2+(v*7%1-.5)*6;c.fillStyle='#6b4a2b';c.fillRect(cx-2,cy-10,4,10);
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(cx,cy,10,4,0,0,7);c.fill();
+  c.fillStyle=v>.5?'#2f8a4a':'#3c9e55';c.beginPath();c.arc(cx,cy-16,10,0,7);c.fill();c.fillStyle='#57b86c';c.beginPath();c.arc(cx-3,cy-19,5,0,7);c.fill()}
+function drawTile(c,x,y,cell,sx,sy,time){
+  const t=cell.t;
+  if(t==='water'){diamond(c,sx,sy,'#3a86c8');c.strokeStyle='rgba(255,255,255,.25)';c.beginPath();const o=Math.sin(time/600+x+y)*4;c.moveTo(sx-10+o,sy+16);c.lineTo(sx+4+o,sy+16);c.stroke();return}
+  const g=cell.v>.5?'#6fbf5e':'#66b656';
+  if(t==='road'){diamond(c,sx,sy,'#4a4f5c');
+    const n=[[1,0],[0,1],[-1,0],[0,-1]];c.strokeStyle='#E2B93B';c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();
+    for(const [a,b] of n){if(at(x+a,y+b)?.t==='road'){c.moveTo(sx,sy+TH/2);c.lineTo(sx+(a-b)*TW/4,sy+TH/2+(a+b)*TH/4)}}c.stroke();c.setLineDash([]);return}
+  diamond(c,sx,sy,g);
+  if(t==='tree'){tree(c,sx,sy,cell.v);return}
+  if(t==='park'){diamond(c,sx,sy+3,'#8fd27a',TW*.8,TH*.8);c.fillStyle='#c9a46a';c.beginPath();c.ellipse(sx,sy+TH/2,8,4,0,0,7);c.fill();tree(c,sx-12,sy-2,.2);tree(c,sx+10,sy+2,.8);
+    c.fillStyle='#e8604c';c.beginPath();c.arc(sx+14,sy+20,2,0,7);c.arc(sx-16,sy+18,2,0,7);c.fill();return}
+  if(t==='house'){const lv=cell.lv||1,cols=['#F1E3C2','#F6C9A8','#CFE3F2','#F3D27A'];
+    if(lv>=4){const tp=box(c,sx,sy,.8,1,52,'#D9DEE8');c.fillStyle='#8fb4e0';for(let i=0;i<3;i++){c.fillRect(sx-tp.hw+6,tp.cy+tp.hh+10+i*13,8,6);c.fillRect(sx+6,tp.cy+tp.hh+16+i*13,8,6)}diamond(c,sx,tp.cy,'#E2B93B',tp.hw*.8,tp.hh*.8);return}
+    const h=lv===1?14:lv===2?20:30,tp=box(c,sx,sy,.66,1,h,cols[(x*7+y*3)%4]);
+    c.fillStyle='#5a3d25';c.fillRect(sx-12,sy+TH/2+8-h/3,5,8);c.fillStyle='#8fb4e0';c.fillRect(sx+6,sy+TH/2+4-h/2,6,5);
+    roof(c,tp,lv===3?'#3D5A9E':(x+y)%2?'#C8553D':'#B04A3A');return}
+  if(CIVIC.includes(t)){const b=B[t],tp=box(c,sx,sy,.84,1,t==='stadion'?12:22,b.wc||'#fff');
+    if(t==='puskesmas'){diamond(c,sx,tp.cy,'#2E9E6B',tp.hw*2,tp.hh*2);c.fillStyle='#2E9E6B';c.fillRect(sx-3,sy+TH/2-6,6,16);c.fillRect(sx-8,sy+TH/2-1,16,6)}
+    else if(t==='masjid'){c.fillStyle='#2E9E6B';c.beginPath();c.arc(sx,tp.cy+tp.hh,13,Math.PI,0);c.fill();c.fillStyle='#E2B93B';c.fillRect(sx-1,tp.cy+tp.hh-20,2,8)}
+    else if(t==='stadion'){diamond(c,sx,tp.cy+tp.hh*.35,'#4f9a45',tp.hw*1.3,tp.hh*1.3)}
+    else roof(c,tp,b.rc||'#C8553D');return}
+  if(SHOPS.includes(t)){const b=B[t];const tp=box(c,sx,sy,.82,1,t==='bengkel'?24:20,t==='cafe'?'#F3E6D0':t==='bengkel'?'#C9CFDB':'#F6EBD3');
+    // tenda
+    c.fillStyle=b.col;c.beginPath();c.moveTo(sx-tp.hw,tp.cy+tp.hh+4);c.lineTo(sx,tp.cy+2*tp.hh+4);c.lineTo(sx,tp.cy+2*tp.hh+12);c.lineTo(sx-tp.hw-2,tp.cy+tp.hh+12);c.closePath();c.fill();
+    c.fillStyle='#fff';for(let i=1;i<5;i+=2){const f=i/5;c.beginPath();c.moveTo(sx-tp.hw+tp.hw*f,tp.cy+tp.hh+4+tp.hh*f);c.lineTo(sx-tp.hw+tp.hw*(f+.2),tp.cy+tp.hh+4+tp.hh*(f+.2));c.lineTo(sx-tp.hw+tp.hw*(f+.2),tp.cy+tp.hh+12+tp.hh*(f+.2));c.lineTo(sx-tp.hw+tp.hw*f,tp.cy+tp.hh+12+tp.hh*f);c.fill()}
+    // papan nama
+    c.fillStyle='#141B2D';c.fillRect(sx-16,tp.cy-12,32,12);c.fillStyle='#fff';c.font='bold 8px Nunito';c.textAlign='center';c.fillText((b.s||b.n).toUpperCase(),sx,tp.cy-3);
+    if(t==='bengkel'){c.strokeStyle='#555';c.lineWidth=2;c.beginPath();c.arc(sx+16,sy+TH/2+2,5,0,7);c.stroke()}
+    if(t==='cafe'){c.fillStyle='#fff';c.beginPath();c.arc(sx+14,sy+TH/2+4,4,0,7);c.fill();c.fillStyle='#8a5a32';c.fillRect(sx+12,sy+TH/2-3,4,6)}
+    if(cell.k)mascot(c,sx+20,tp.cy-24,.85,time/300+x);
+    else if(Math.sin(time/250+x*3)>.6){c.fillStyle='#fff';c.font='bold 13px Nunito';c.fillText('?',sx-20,tp.cy-6)}
+    return}
+  if(t==='tower'){const a=box(c,sx,sy,.7,1,30,'#1D2740');const b2=box(c,sx,a.cy-TH/2*(1-.7)+0,.5,1,40,'#141B2D');const tp=box(c,sx,b2.cy-TH/2*(1-.5),.32,1,22,'#E2B93B');
+    c.fillStyle='#E2B93B';c.font='800 13px "Baloo 2"';c.textAlign='center';c.fillText('kamo',sx,a.cy+a.hh+22);mascot(c,sx,tp.cy-28,1.2,time/400);return}
+}
+/* ---------- dunia 3D ---------- */
+if(!window.THREE){document.getElementById('tip').textContent='Mesin 3D gagal dimuat. Periksa koneksi internet lalu muat ulang.';throw new Error('three')}
+const T=THREE,WX=NX/2,WZ=NY/2;
+const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,1,2300);
+const lin=h=>new T.Color(h).convertSRGBToLinear();
+function noiseTex(lo,hi,size=128,rep=1){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),d=x.createImageData(size,size);for(let i=0;i<size*size;i++){const v=Math.floor(255*(lo+Math.random()*(hi-lo)));d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}x.putImageData(d,0,0);
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);return t}
+const HORIZON='#cfe3f2';scene.fog=new T.Fog(lin(HORIZON),450,1250);
+{const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f86cf');gr.addColorStop(.3,'#7fb6e6');gr.addColorStop(.5,HORIZON);gr.addColorStop(1,HORIZON);x.fillStyle=gr;x.fillRect(0,0,4,256);
+  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const sky=new T.Mesh(new T.SphereGeometry(1050,24,16),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false,depthWrite:false}));scene.add(sky)}
+scene.add(new T.HemisphereLight(0xcfe2ff,0x6f7d52,.62));
+const sun=new T.DirectionalLight(0xfff0d6,1.75);sun.position.set(-54,66,42);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-80,right:80,top:64,bottom:-64,near:1,far:300});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
+const grain=noiseTex(.86,1,64,2),GLASS=['#8fb4e0','#7FA9DC'];
+const mats={},mat=h=>mats[h]||(mats[h]=GLASS.includes(h)?new T.MeshStandardMaterial({color:lin('#5f86b5'),roughness:.08,metalness:.35}):new T.MeshStandardMaterial({color:lin(h),roughness:.9,metalness:0,map:grain}));
+const roofTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);for(let r=0;r<8;r++){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(0,r*8,64,2);x.fillStyle='rgba(0,0,0,.16)';for(let k=0;k<8;k++)x.fillRect(k*8+(r%2)*4,r*8,1,8)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,2);return t})();
+const roofs={},roofMat=h=>roofs[h]||(roofs[h]=new T.MeshStandardMaterial({color:lin(h),roughness:.8,map:roofTex}));
+const G={box:new T.BoxGeometry(1,1,1),sph:new T.SphereGeometry(.5,16,12),cyl:new T.CylinderGeometry(.5,.5,1,16),pyr:new T.ConeGeometry(.707,1,4).rotateY(Math.PI/4),tor:new T.TorusGeometry(.5,.2,8,18)};
+function P(g,geo,col,x,y,z,sx,sy,sz,sh=true){const m=new T.Mesh(geo,typeof col==='string'?mat(col):col);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m}
+
+{const f=new T.Mesh(new T.PlaneGeometry(2500,2500).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:lin('#0f3f63'),roughness:1}));f.position.y=-.9;scene.add(f)}
+const waterTex=noiseTex(.78,1,128,720);
+const water=new T.Mesh(new T.PlaneGeometry(2500,2500).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:lin('#1f73ad'),roughness:.1,metalness:.3,transparent:true,opacity:.66,map:waterTex}));water.position.y=-.1;water.receiveShadow=true;scene.add(water);
+const ground=new T.InstancedMesh(G.box,new T.MeshStandardMaterial({roughness:.95,map:noiseTex(.72,1,128,1)}),NX*NY);ground.receiveShadow=true;ground.frustumCulled=false;scene.add(ground);
+const dummy=new T.Object3D(),colr=new T.Color(),colr2=new T.Color();
+const labs={};
+function label(txt){if(labs[txt])return labs[txt];const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#141B2D';x.fillRect(0,0,256,64);x.font='800 44px "Baloo 2",Nunito,sans-serif';const fw=x.measureText(txt).width;if(fw>232)x.font=`800 ${Math.floor(44*232/fw)}px "Baloo 2",Nunito,sans-serif`;x.textBaseline='middle';
+  if(txt==='kamo'){const w=x.measureText('kamo').width,w1=x.measureText('kam').width;x.fillStyle='#fff';x.fillText('kam',128-w/2,34);x.fillStyle='#E2B93B';x.fillText('o',128-w/2+w1,34)}else{x.textAlign='center';x.fillStyle='#fff';x.fillText(txt,128,34)}
+  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return labs[txt]=new T.MeshBasicMaterial({map:t})}
+function sign(g,txt,x,y,z,w,h){const n=mat('#141B2D'),m=new T.Mesh(G.box,[n,n,n,n,label(txt),n]);m.position.set(x,y,z);m.scale.set(w,h,.04);m.castShadow=true;g.add(m);return m}
+const mShape=new T.Shape();mShape.moveTo(-.5,-.6);[[-.33,-.45],[-.17,-.6],[0,-.45],[.17,-.6],[.33,-.45],[.5,-.6]].forEach(p=>mShape.lineTo(p[0],p[1]));mShape.lineTo(.5,.6);mShape.quadraticCurveTo(.5,.7,.4,.7);mShape.lineTo(-.4,.7);mShape.quadraticCurveTo(-.5,.7,-.5,.6);mShape.lineTo(-.5,-.6);
+G.masc=new T.ExtrudeGeometry(mShape,{depth:.16,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2}).translate(0,0,-.08);
+G.smile=new T.TorusGeometry(.2,.035,6,14,Math.PI).rotateZ(Math.PI);G.cone=new T.ConeGeometry(.5,1,10);
+function mkMascot(sc){const g=new T.Group();P(g,G.masc,'#E2B93B',0,0,0,1,1,1);P(g,G.sph,'#141B2D',-.18,.28,.13,.11,.11,.06,false);P(g,G.sph,'#141B2D',.18,.28,.13,.11,.11,.06,false);P(g,G.smile,'#141B2D',0,.12,.13,1,1,1,false);
+  P(g,G.cyl,'#141B2D',-.62,-.05,0,.035,.3,.035,false).rotation.z=-.6;P(g,G.cyl,'#141B2D',.62,-.05,0,.035,.3,.035,false).rotation.z=.6;g.scale.setScalar(sc);return g}
+let qMat;function qSprite(){if(!qMat){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#E8604C';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.fillStyle='#fff';x.font='800 44px Nunito,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',32,35);qMat=new T.SpriteMaterial({map:new T.CanvasTexture(c)})}const sp=new T.Sprite(qMat);sp.scale.set(.34,.34,1);return sp}
+function mkTree(g,x,z,sc,v){const C=['#3a7a3c','#478a44','#56974b','#34703a'],k=Math.floor(v*97)%4;P(g,G.cyl,'#58412e',x,.2*sc,z,.07*sc,.4*sc,.07*sc);P(g,G.cyl,'#58412e',x,.03*sc,z,.12*sc,.06*sc,.12*sc);
+  [[0,.58,0,.5],[-.14,.5,.08,.36],[.13,.52,-.06,.38],[.02,.74,.03,.34],[-.05,.5,-.14,.32]].forEach((q,i)=>P(g,G.sph,C[(k+i)%4],x+q[0]*sc,q[1]*sc,z+q[2]*sc,q[3]*sc,q[3]*.86*sc,q[3]*sc))}
+function build(c,x,y,mask){const g=new T.Group(),t=c.t;g.position.set(x-WX+.5,0,y-WZ+.5);
+  if(t==='road'){let lamp=null;const big=c.r===2;if(!c.br)[[1,0,1],[0,1,2],[-1,0,4],[0,-1,8]].forEach(([a,b,m])=>{if(!(mask&m)&&!lamp)lamp=[a,b]});
+    if(lamp&&(big?(x+y)%2===0:(x*3+y*5)%4===0)){const [a,b]=lamp;P(g,G.cyl,'#4b4f57',a*.44,.36,b*.44,.03,.64,.03);P(g,G.box,'#4b4f57',a*.36,.68,b*.36,a?.2:.04,.03,b?.2:.04);P(g,G.box,'#fff3c4',a*.3,.66,b*.3,.08,.02,.08,false)}
+    return g}
+  if(t==='gunung'){g.scale.setScalar(1.35);P(g,G.cone,'#5f7048',0,.62,0,1.7,1.24,1.7);P(g,G.cone,'#857c70',0,1.0,0,.72,.5,.72);P(g,G.cone,'#4f6a3c',.5,.2,.45,.8,.4,.8);P(g,G.cone,'#4f6a3c',-.55,.17,-.4,.7,.34,.7);
+    if(c.v>.5){P(g,G.sph,'#e9e9e9',.03,1.34,0,.22,.18,.22,false);P(g,G.sph,'#f4f4f4',.12,1.52,.04,.3,.22,.3,false)}return g}
+  if(t==='tree'){const tx=(c.v-.5)*.4,tz=(c.v*7%1-.5)*.4,sc=.8+c.v*.5,C=['#3a7a3c','#478a44','#56974b','#34703a'],k=Math.floor(c.v*97)%4;P(g,G.cyl,'#58412e',tx,.2*sc,tz,.08*sc,.4*sc,.08*sc);
+    [[0,.58,0,.52],[-.13,.5,.08,.38],[.1,.68,-.04,.36]].forEach((q,i)=>P(g,G.sph,C[(k+i)%4],tx+q[0]*sc,q[1]*sc,tz+q[2]*sc,q[3]*sc,q[3]*.86*sc,q[3]*sc));return g}
+  if(t==='park'){P(g,G.box,'#8fd27a',0,.015,0,.92,.03,.92,false);P(g,G.cyl,'#d9c08a',0,.035,0,.42,.02,.42,false);mkTree(g,-.28,-.25,.7,.2);mkTree(g,.3,.22,.6,.8);
+    P(g,G.box,'#8a5a32',.05,.1,-.05,.28,.04,.1);P(g,G.box,'#8a5a32',-.06,.05,-.05,.03,.1,.08);P(g,G.box,'#8a5a32',.16,.05,-.05,.03,.1,.08);
+    P(g,G.sph,'#e8604c',.3,.06,-.3,.09,.09,.09);P(g,G.sph,'#F3D27A',-.32,.06,.3,.09,.09,.09);P(g,G.sph,'#ffffff',-.1,.06,.36,.08,.08,.08);return g}
+  if(t==='tower'){P(g,G.box,'#1D2740',0,.35,0,.84,.7,.84);P(g,G.box,'#141B2D',0,1.2,0,.62,1,.62);
+    for(let i=0;i<3;i++){P(g,G.box,'#E2B93B',0,.95+i*.25,0,.64,.07,.5,false);P(g,G.box,'#E2B93B',0,.95+i*.25,0,.5,.07,.64,false)}
+    P(g,G.box,'#E2B93B',0,1.95,0,.42,.5,.42);
+    for(let i=0;i<4;i++){const pv=new T.Group();pv.rotation.y=i*Math.PI/2;g.add(pv);sign(pv,'kamo',0,.42,.425,.72,.2)}
+    const m=mkMascot(.46);g.add(m);g.userData.bob={o:m,y:2.75,m:1};return g}
+  g.rotation.y=mask&2?0:mask&1?Math.PI/2:mask&8?Math.PI:mask&4?-Math.PI/2:0;
+  if(t==='sekolah'){P(g,G.box,'#F7E2B5',0,.21,-.08,.88,.42,.56);P(g,G.pyr,roofMat('#B4533F'),0,.56,-.08,1,.3,.66);P(g,G.box,'#5a3d25',0,.13,.205,.18,.26,.02,false);
+    [-.3,.3].forEach(x=>{P(g,G.box,'#8fb4e0',x,.24,.205,.2,.16,.02,false)});sign(g,'SEKOLAH',0,.46,.215,.5,.12);
+    P(g,G.cyl,'#d0d0d0',.38,.4,.4,.025,.8,.025);P(g,G.box,'#E0312B',.46,.74,.4,.16,.05,.01,false);P(g,G.box,'#ffffff',.46,.69,.4,.16,.05,.01,false);
+    P(g,G.box,'#d9c08a',-.1,.012,.38,.6,.02,.2,false);P(g,G.sph,'#E8604C',-.3,.06,.4,.1,.1,.1);return g}
+  if(t==='puskesmas'){P(g,G.box,'#ffffff',0,.24,-.06,.82,.48,.64);P(g,G.box,'#2E9E6B',0,.51,-.06,.88,.06,.7);P(g,G.box,'#2E9E6B',0,.1,-.06,.83,.05,.65,false);
+    P(g,G.box,'#8fb4e0',0,.15,.265,.24,.3,.02,false);[-.28,.28].forEach(x=>P(g,G.box,'#8fb4e0',x,.26,.265,.16,.14,.02,false));
+    sign(g,'PUSKESMAS',0,.63,.1,.62,.14);P(g,G.box,'#2E9E6B',.28,.4,.27,.05,.16,.02,false);P(g,G.box,'#2E9E6B',.28,.4,.27,.16,.05,.02,false);
+    P(g,G.box,'#2E9E6B',-.18,.56,-.2,.08,.03,.3,false);P(g,G.box,'#2E9E6B',-.18,.56,-.2,.3,.03,.08,false);return g}
+  if(t==='masjid'){P(g,G.box,'#ffffff',0,.2,-.06,.74,.4,.62);P(g,G.box,'#2E9E6B',0,.42,-.06,.8,.05,.68);P(g,G.sph,'#2E9E6B',0,.46,-.06,.46,.4,.46);P(g,G.cyl,'#E2B93B',0,.72,-.06,.02,.14,.02,false);
+    P(g,G.cyl,'#ffffff',.36,.42,.3,.08,.84,.08);P(g,G.sph,'#2E9E6B',.36,.86,.3,.13,.13,.13);P(g,G.cyl,'#E2B93B',.36,.96,.3,.015,.1,.015,false);
+    P(g,G.box,'#5a3d25',0,.13,.255,.16,.26,.02,false);[-.24,.22].forEach(q=>P(g,G.box,'#8fb4e0',q,.22,.255,.1,.18,.02,false));return g}
+  if(t==='polisi'){P(g,G.box,'#CBD3E1',0,.2,-.08,.7,.4,.56);P(g,G.box,'#27365e',0,.43,-.08,.78,.06,.64);P(g,G.box,'#27365e',0,.06,-.08,.71,.1,.57,false);
+    P(g,G.box,'#5a3d25',-.16,.13,.205,.15,.26,.02,false);P(g,G.box,'#8fb4e0',.14,.24,.205,.26,.16,.02,false);sign(g,'POLISI',0,.56,.1,.46,.13);
+    P(g,G.box,'#E0312B',-.08,.49,-.2,.08,.06,.08,false);P(g,G.box,'#2E86C1',.08,.49,-.2,.08,.06,.08,false);P(g,G.box,'#ffffff',.28,.08,.4,.14,.1,.3);P(g,G.box,'#27365e',.28,.15,.38,.13,.07,.16);return g}
+  if(t==='pasar'){[[-.38,-.34],[.38,-.34],[-.38,.3],[.38,.3]].forEach(q=>P(g,G.box,'#8a6a45',q[0],.2,q[1],.06,.4,.06));P(g,G.pyr,roofMat('#B4533F'),0,.52,-.02,1,.26,.86);
+    ['#E8604C','#E2B93B','#5BC07A','#F3A33B','#8E5BB5','#ffffff'].forEach((cl,i)=>{const q=i%3,r=(i/3)|0;P(g,G.box,'#C98B4B',-.26+q*.26,.07,-.2+r*.34,.2,.14,.18);P(g,G.sph,cl,-.26+q*.26,.17,-.2+r*.34,.13,.09,.12)});sign(g,'PASAR',0,.34,.41,.44,.12);return g}
+  if(t==='stadion'){P(g,G.box,'#4f9a45',0,.03,0,.6,.06,.42);P(g,G.box,'#ffffff',0,.062,0,.01,.004,.42,false);
+    [[0,-.33,.86,.2],[0,.33,.86,.2],[-.4,0,.14,.5],[.4,0,.14,.5]].forEach((q,i)=>{P(g,G.box,'#D9DDE6',q[0],.11,q[1],q[2],.22,q[3]);P(g,G.box,i<2?'#E2B93B':'#27365e',q[0],.235,q[1],q[2],.03,q[3],false)});
+    [[-.44,-.4],[.44,-.4],[-.44,.4],[.44,.4]].forEach(q=>{P(g,G.cyl,'#6b6b6b',q[0],.32,q[1],.025,.64,.025);P(g,G.box,'#fff3c4',q[0],.66,q[1],.12,.08,.04,false)});return g}
+  if(t==='house'){const lv=c.lv||1,col=['#F1E3C2','#F6C9A8','#CFE3F2','#F3D27A'][(x*7+y*3)%4];
+    if(lv>=4){P(g,G.box,'#E4E7EE',0,.8,0,.74,1.6,.74);for(let i=0;i<5;i++){P(g,G.box,'#7FA9DC',0,.34+i*.27,0,.76,.12,.56,false);P(g,G.box,'#7FA9DC',0,.34+i*.27,0,.56,.12,.76,false)}
+      P(g,G.box,'#E2B93B',0,1.63,0,.8,.06,.8);P(g,G.cyl,'#3D5A9E',.18,1.76,-.15,.22,.2,.22);P(g,G.box,'#5a3d25',0,.11,.375,.16,.22,.02,false);return g}
+    const w=lv===3?.72:.6,h=[0,.34,.5,.72][lv];P(g,G.box,col,0,h/2,0,w,h,w*.92);
+    P(g,G.pyr,roofMat(lv===3?'#47608f':(x+y)%2?'#B4533F':'#9c4a3a'),0,h+.17,0,w+.14,.34,w+.08);
+    P(g,G.box,'#5a3d25',-.1,.11,w*.46,.13,.22,.02,false);P(g,G.box,'#8fb4e0',.14,Math.max(.2,h*.55),w*.46,.14,.13,.02,false);
+    if(lv>=2){P(g,G.box,'#8fb4e0',w/2,h*.6,0,.02,.13,.16,false);P(g,G.box,'#8fb4e0',-w/2,h*.6,0,.02,.13,.16,false)}
+    if(lv===3)P(g,G.box,'#8fb4e0',-.14,h*.78,w*.46,.14,.12,.02,false);
+    P(g,G.box,'#9a5b45',w*.22,h+.2,-w*.18,.09,.26,.09);return g}
+  if(SHOPS.includes(t)){const b=B[t],h={bengkel:.52,toko:.5,resto:.6}[t]||.44,wall={cafe:'#F3E6D0',bengkel:'#C9CFDB',toko:'#FFF4E0',barber:'#F2F2F2',laundry:'#E3F4F6',resto:'#FBE9D0',bakso:'#FFF1D6',konter:'#EFE6F7',fotokopi:'#E9EDF2',salon:'#FBE3EF',apotek:'#E8F6EC'}[t]||'#F6EBD3';
+    P(g,G.box,wall,0,h/2,-.06,.82,h,.66);P(g,G.box,shade(b.col,.8),0,h+.03,-.06,.88,.06,.72);
+    const aw=new T.Group();aw.position.set(0,h-.09,.37);aw.rotation.x=.45;g.add(aw);for(let i=0;i<5;i++)P(aw,G.box,i%2?'#ffffff':b.col,-.328+i*.164,0,0,.164,.035,.3);
+    sign(g,b.n.toUpperCase(),0,h+.16,.18,.62,.17);
+    if(t==='warung'){P(g,G.box,'#5a3d25',.12,.14,.275,.18,.28,.02,false);P(g,G.box,'#C98B4B',-.24,.06,.42,.2,.12,.16);P(g,G.sph,'#e8604c',-.29,.15,.42,.08,.08,.08);P(g,G.sph,'#F3A33B',-.21,.15,.45,.08,.08,.08);P(g,G.sph,'#5BC07A',-.23,.15,.38,.08,.08,.08)}
+    if(t==='cafe'){P(g,G.box,'#5a3d25',.14,.14,.275,.18,.28,.02,false);P(g,G.box,'#8fb4e0',-.16,.2,.275,.26,.18,.02,false);
+      P(g,G.cyl,'#ffffff',.22,h+.19,-.18,.22,.24,.22);P(g,G.cyl,'#7a4b28',.22,h+.315,-.18,.18,.01,.18,false);P(g,G.tor,'#ffffff',.35,h+.19,-.18,.13,.13,.13);
+      P(g,G.cyl,'#B5652E',-.28,.13,.44,.2,.02,.2);P(g,G.cyl,'#5a3d25',-.28,.065,.44,.03,.13,.03)}
+    if(t==='toko'){P(g,G.box,'#8fb4e0',0,.15,.275,.44,.28,.02,false);P(g,G.box,'#5a3d25',0,.15,.28,.02,.28,.02,false);P(g,G.box,b.col,0,h+.42,-.1,.5,.2,.05);P(g,G.cyl,'#6b6b6b',-.2,h+.2,-.1,.03,.3,.03);P(g,G.cyl,'#6b6b6b',.2,h+.2,-.1,.03,.3,.03);
+      P(g,G.box,'#C98B4B',.3,.07,.43,.18,.14,.14);P(g,G.box,'#E2B93B',.3,.2,.43,.14,.1,.12);P(g,G.box,'#C98B4B',-.32,.07,.43,.16,.14,.14)}
+    if(t==='barber'){P(g,G.box,'#5a3d25',-.12,.14,.275,.18,.28,.02,false);P(g,G.box,'#8fb4e0',.16,.2,.275,.26,.2,.02,false);
+      P(g,G.cyl,'#ffffff',.36,.2,.44,.08,.36,.08);for(let i=0;i<3;i++){P(g,G.cyl,i%2?'#2E86C1':'#D9534F',.36,.09+i*.11,.44,.085,.05,.085,false)}P(g,G.sph,'#d0d0d0',.36,.4,.44,.1,.1,.1)}
+    if(t==='laundry'){for(let i=0;i<2;i++){P(g,G.box,'#ffffff',-.22+i*.24,.12,.31,.2,.24,.1);const d=P(g,G.cyl,'#5bc0de',-.22+i*.24,.12,.365,.13,.01,.13,false);d.rotation.x=Math.PI/2}P(g,G.box,'#5a3d25',.3,.14,.275,.16,.28,.02,false);
+      P(g,G.cyl,'#6b6b6b',-.34,h+.2,-.1,.025,.3,.025);P(g,G.cyl,'#6b6b6b',.34,h+.2,-.1,.025,.3,.025);P(g,G.box,'#6b6b6b',0,h+.34,-.1,.68,.01,.01,false);
+      ['#E8604C','#E2B93B','#ffffff','#8E5BB5'].forEach((cl,i)=>P(g,G.box,cl,-.24+i*.16,h+.26,-.1,.11,.15,.015))}
+    if(t==='resto'){P(g,G.box,'#5a3d25',0,.15,.275,.2,.3,.02,false);P(g,G.box,'#8fb4e0',-.27,.2,.275,.2,.18,.02,false);P(g,G.box,'#8fb4e0',.27,.2,.275,.2,.18,.02,false);P(g,G.box,b.col,0,.4,-.06,.84,.04,.68,false);
+      P(g,G.box,'#9a5b45',.26,h+.2,-.25,.12,.3,.12);P(g,G.sph,'#e9e9e9',.26,h+.42,-.25,.14,.1,.14,false);
+      [-.3,.3].forEach(x=>{P(g,G.cyl,'#ffffff',x,.11,.45,.16,.02,.16);P(g,G.cyl,'#5a3d25',x,.14,.45,.02,.28,.02);P(g,G.pyr,b.col,x,.32,.45,.24,.1,.24)})}
+    if(t==='bengkel'){P(g,G.box,'#59606E',-.12,.19,.275,.42,.38,.02,false);for(let i=0;i<3;i++)P(g,G.box,'#454b57',-.12,.08+i*.11,.287,.42,.012,.005,false);
+      for(let i=0;i<3;i++)P(g,G.tor,'#2b2b2b',.29,.04+i*.075,.42,.17,.17,.17).rotation.x=Math.PI/2;P(g,G.cyl,'#E8604C',.3,.1,.2,.09,.2,.09)}
+    if(['bakso','konter','fotokopi','salon','apotek'].includes(t)){P(g,G.box,'#5a3d25',.16,.14,.275,.17,.28,.02,false);P(g,G.box,'#8fb4e0',-.16,.2,.275,.28,.2,.02,false)}
+    if(t==='bakso'){P(g,G.box,'#2E86C1',-.26,.16,.44,.26,.18,.16);P(g,G.box,'#8fb4e0',-.26,.3,.44,.24,.1,.14);P(g,G.box,b.col,-.26,.37,.44,.3,.02,.2);P(g,G.tor,'#2b2b2b',-.26,.06,.53,.12,.12,.12);P(g,G.sph,'#d9c3a5',-.3,.27,.44,.06,.06,.06,false);P(g,G.sph,'#d9c3a5',-.22,.27,.44,.06,.06,.06,false)}
+    if(t==='konter'){P(g,G.box,'#8fb4e0',.3,.1,.43,.2,.2,.12);P(g,G.box,b.col,.3,.21,.43,.22,.02,.14);P(g,G.box,'#141B2D',-.3,h+.2,-.1,.1,.2,.02);P(g,G.box,'#5bc0de',-.3,h+.2,-.088,.08,.16,.005,false)}
+    if(t==='fotokopi'){P(g,G.box,'#d0d3da',-.3,.12,.43,.22,.24,.16);P(g,G.box,'#59606E',-.3,.25,.43,.2,.02,.14);P(g,G.box,'#ffffff',-.3,.27,.44,.12,.01,.1,false);P(g,G.box,'#ffffff',.3,.05,.43,.14,.1,.12)}
+    if(t==='salon'){P(g,G.cyl,'#ffffff',.34,.2,.44,.03,.4,.03);P(g,G.sph,b.col,.34,.44,.44,.16,.16,.16);P(g,G.sph,'#F3D27A',-.34,.08,.44,.14,.14,.14);P(g,G.box,b.col,0,.4,-.06,.84,.04,.68,false)}
+    if(t==='apotek'){P(g,G.box,'#27AE60',.26,h+.28,-.1,.08,.26,.04);P(g,G.box,'#27AE60',.26,h+.28,-.1,.26,.08,.04);P(g,G.box,'#27AE60',0,.4,-.06,.84,.04,.68,false)}
+    if(c.k){const m=mkMascot(.3);g.add(m);g.userData.bob={o:m,y:h+.72,m:1}}else{const q=qSprite();g.add(q);g.userData.bob={o:q,y:h+.6}}
+    return g}
+  return g}
+/* ---------- 5 karakter paten: Kamo, Cak Ronny, Jojo, Mbak Kimmi, Mbak Cinta ---------- */
+const SAY={
+  ronny:[['Kita ukur dulu, baru putuskan.','Usaha ini belum pakai KAMO.'],['Datanya jelas. Lanjut!','Kota ini sudah rapi.']],
+  jojo:[['Tenang, semua bisa dicatat.','Yuk, pelan-pelan pindah ke KAMO.'],['Semua senang, semua tercatat!','Nah, gini kan enak.']],
+  kimmi:[['Aku punya ide: pasang KAMO!','Struknya kirim via WhatsApp aja!'],['Idenya berhasil!','Stok aman, hati senang.']],
+  cinta:[['Catat rapi, hati tenang.','Kamo, bantu catat yang ini ya.'],['Laporannya rapi semua.','Untung hari ini jelas!']]};
+function mkChar(k){const g=new T.Group(),D='#141B2D',J='#2f4a7a',W='#f4f4f4';let sk='#E9B98A',hy=.62,hz=0,hw=.3,eyes=true,bw=.16;
+  const legs=(c,sh,h=.14)=>{[-.07,.07].forEach(x=>{P(g,G.cyl,c,x,.03+h/2,0,.09,h,.09);P(g,G.box,sh,x,.02,.03,.1,.04,.16)})};
+  if(k==='ronny'){sk='#C99468';legs(J,W,.3);hy=.86;hw=.24;eyes=false;bw=.15;P(g,G.cyl,'#6b7a4a',0,.52,0,.24,.36,.18);P(g,G.box,'#5d6b40',0,.68,.07,.1,.06,.06,false);
+    P(g,G.sph,'#27365e',0,hy+.05,0,.27,.2,.27);P(g,G.box,'#27365e',0,hy+.06,.15,.2,.025,.14);P(g,G.box,D,0,hy+.01,.105,.2,.055,.04,false);P(g,G.box,D,-.17,.44,.04,.05,.03,.06,false)}
+  if(k==='jojo'){sk='#D9A77A';legs(J,D,.24);hy=.82;hw=.32;bw=.25;P(g,G.sph,'#B39DDB',0,.5,0,.46,.44,.4);P(g,G.box,'#a48bd0',0,.52,.195,.03,.3,.01,false);
+    P(g,G.sph,D,0,hy+.1,-.02,.33,.2,.31);P(g,G.sph,D,.06,hy+.17,.06,.2,.12,.18);P(g,G.box,D,.27,.44,.04,.05,.03,.06,false)}
+  if(k==='kimmi'){sk='#F1CDB0';legs(D,W,.1);hy=.8;hz=.05;hw=.24;bw=.17;P(g,G.cyl,'#D9B8A6',0,.58,0,.22,.2,.2);P(g,G.cyl,'#DDBDAC',0,.43,0,.3,.14,.27);P(g,G.cyl,'#D9B8A6',0,.3,0,.38,.14,.34);P(g,G.cyl,'#DDBDAC',0,.19,0,.44,.1,.4);
+    P(g,G.sph,'#C98F9B',0,hy+.01,-.02,.36,.36,.34);P(g,G.sph,'#C98F9B',0,hy-.17,-.01,.32,.16,.27);P(g,G.box,'#6b4a3a',0,hy+.17,.07,.2,.04,.05,false);
+    P(g,G.box,'#C98F9B',.2,.42,.06,.1,.09,.06);P(g,G.box,'#b57f8b',.06,.56,.1,.24,.015,.015,false).rotation.z=-.9}
+  if(k==='cinta'){sk='#C99468';legs(J,W,.3);hy=.86;hw=.25;bw=.15;P(g,G.cyl,'#27365e',0,.52,0,.23,.36,.17);P(g,G.box,'#1f2c4d',0,.68,.07,.1,.05,.06,false);
+    P(g,G.sph,D,0,hy+.03,-.03,.29,.28,.27);P(g,G.box,D,0,hy-.16,-.1,.26,.36,.08);P(g,G.sph,'#F4A6C0',.15,.4,.04,.05,.03,.05,false)}
+  P(g,G.sph,sk,0,hy,hz,hw,hw*1.02,hw*.95);const ez=hz+hw*.45;if(eyes){P(g,G.sph,D,-.065,hy+.03,ez,.055,.055,.03,false);P(g,G.sph,D,.065,hy+.03,ez,.055,.055,.03,false)}
+  const hY=hy>.7?.42:.36;P(g,G.sph,sk,-bw,hY,.04,.08,.08,.08);P(g,G.sph,sk,bw,hY,.04,.08,.08,.08);
+  g.scale.setScalar(.6);return g}
+const walkers=['ronny','jojo','kimmi','cinta'].map((k,i)=>{const m=mkChar(k);m.visible=false;scene.add(m);return{k,m,x:-1,y:-1,tx:-1,ty:-1,p:1,next:500+i*450}});
+function stepWalkers(time){for(const w of walkers){if(at(w.x,w.y)?.t!=='road'){const roads=[];S.g.forEach((c,i)=>{if(c.t==='road')roads.push(i)});if(!roads.length){w.m.visible=false;continue}const r=roads[rnd(roads.length)];w.x=w.tx=r%NX;w.y=w.ty=(r/NX)|0;w.p=1;w.px=w.py=-9}
+    w.m.visible=true;w.p+=.006*Math.max(speed,.4);
+    if(w.p>=1){w.x=w.tx;w.y=w.ty;w.p=0;const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>at(w.x+a,w.y+b)?.t==='road'&&!(w.x+a===w.px&&w.y+b===w.py));const o=opts.length?opts[rnd(opts.length)]:[(w.px-w.x)||0,(w.py-w.y)||0];
+      w.px=w.x;w.py=w.y;w.tx=w.x+o[0];w.ty=w.y+o[1];if(at(w.tx,w.ty)?.t!=='road'){w.tx=w.x;w.ty=w.y}}
+    const dx=w.tx-w.x,dz=w.ty-w.y;w.m.position.set(w.x+dx*w.p-WX+.5+dz*.4,.04+Math.abs(Math.sin(time/130+w.next))*.04,w.y+dz*w.p-WZ+.5-dx*.4);if(dx||dz)w.m.rotation.y=Math.atan2(dx,dz);
+    if(speed&&--w.next<=0){w.next=900+rnd(1100);const t=totals(),ok=t.shops>0&&t.k===t.shops?1:0,a=SAY[w.k][ok];if(t.shops){const vi=rnd(a.length);floats.push({x:w.x,y:w.y,t:a[vi],life:170,say:1});voice(w.k,ok,vi)}}}}
+const EY='<circle cx="17" cy="23" r="1.5" fill="#141B2D"/><circle cx="25" cy="23" r="1.5" fill="#141B2D"/><path d="M18 27q3 2.5 6 0" stroke="#141B2D" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+const AV={kamo:'<path d="M12 6h18a2 2 0 0 1 2 2v28l-3.7-3-3.6 3-3.7-3-3.7 3-3.6-3-3.7 3V8a2 2 0 0 1 2-2z" fill="#E2B93B"/><circle cx="17" cy="17" r="2" fill="#141B2D"/><circle cx="25" cy="17" r="2" fill="#141B2D"/><path d="M16 22q5 5 10 0" stroke="#141B2D" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+  ronny:'<path d="M7 42q14-13 28 0z" fill="#6b7a4a"/><circle cx="21" cy="23" r="10" fill="#C99468"/><path d="M11 19q10-14 20 0z" fill="#27365e"/><rect x="9" y="17.5" width="19" height="3" rx="1.5" fill="#27365e"/><rect x="13" y="21" width="7" height="4.5" rx="2" fill="#141B2D"/><rect x="22" y="21" width="7" height="4.5" rx="2" fill="#141B2D"/><path d="M18 29q3 2 6 0" stroke="#141B2D" stroke-width="1.2" fill="none" stroke-linecap="round"/>',
+  jojo:'<path d="M5 42q16-13 32 0z" fill="#B39DDB"/><circle cx="21" cy="23" r="11.5" fill="#D9A77A"/><path d="M9.5 21q1-12 13-11q9 0 9.500 10q-6-6-13-4q-5 1-9.500 5z" fill="#141B2D"/>'+EY,
+  kimmi:'<circle cx="21" cy="22" r="15" fill="#C98F9B"/><path d="M5 42q16-18 32 0z" fill="#D9B8A6"/><path d="M11 34q10 8 20 0v6h-20z" fill="#C98F9B"/><circle cx="21" cy="23" r="9" fill="#F1CDB0"/><rect x="13" y="8" width="7" height="4" rx="2" fill="#6b4a3a"/><rect x="22" y="8" width="7" height="4" rx="2" fill="#6b4a3a"/>'+EY,
+  cinta:'<path d="M9 40V20q0-12 12-12t12 12v20z" fill="#141B2D"/><path d="M8 42q13-11 26 0z" fill="#27365e"/><circle cx="21" cy="23" r="9.5" fill="#C99468"/><path d="M11.500 21q3-9 10-8q7 0 9 8q-5-5-10-4q-5 0-9 4z" fill="#141B2D"/>'+EY};
+const CAST=[['kamo','Kamo','Si pencatat: "Permisi… saya catat, ya?"'],['ronny','Cak Ronny','Pemimpin tenang, yang mengukur dan memutuskan'],['jojo','Jojo','Juru damai yang ramah, pandai membujuk'],['kimmi','Mbak Kimmi','Paling cerdik, sumber ide penyelesaian'],['cinta','Mbak Cinta','Tenang dan teliti, paling rapi mencatat']];
+let chKey='';
+function renderChars(){const t=totals(),key=t.k+'/'+t.shops;if(key===chKey)return;chKey=key;
+  document.getElementById('chars').innerHTML=CAST.map(([k,n,d])=>`<li><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" fill="#1D2740"/>${AV[k]}</svg><div><b>${n}</b><small>${k==='kamo'&&t.shops?`Sudah membantu ${t.k} dari ${t.shops} usaha`:d}</small></div></li>`).join('')}
+
+const tiles=new Array(NX*NY).fill(null),sigs=new Array(NX*NY).fill('');
+/* pohon digambar sebagai instance supaya peta besar tetap ringan */
+const TMAX=3000,trunkI=new T.InstancedMesh(new T.CylinderGeometry(.5,.5,1,6),new T.MeshStandardMaterial({color:lin('#58412e'),roughness:.9}),TMAX),leafI=new T.InstancedMesh(new T.SphereGeometry(.5,8,6),new T.MeshStandardMaterial({roughness:.9,map:grain}),TMAX*3);
+[trunkI,leafI].forEach(m=>{m.instanceColor=new T.BufferAttribute(new Float32Array(m.count*3).fill(1),3);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m)});
+const TCOL=['#3a7a3c','#478a44','#56974b','#34703a'].map(h=>lin(h));
+const RMAX=3500,curbI=new T.InstancedMesh(G.box,new T.MeshStandardMaterial({roughness:.9,map:grain}),RMAX*5),lineI=new T.InstancedMesh(G.box,new T.MeshStandardMaterial({roughness:.8}),RMAX*8);
+[curbI,lineI].forEach(m=>{m.instanceColor=new T.BufferAttribute(new Float32Array(m.count*3).fill(1),3);m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m)});
+const RC={curb:lin('#b9b6ab'),rail:lin('#d8d5cc'),deck:lin('#4a4c51'),pil:lin('#9a968a'),w:lin('#ecebe3'),y:lin('#E2B93B')};
+function putI(I,n,col,x,y,z,sx,sy,sz){dummy.position.set(x,y,z);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();I.setMatrixAt(n,dummy.matrix);I.setColorAt(n,col)}
+function syncRoads(){let cn=0,ln=0,rn=0;S.g.forEach((c,i)=>{if(c.t!=='road'||++rn>RMAX)return;const X=i%NX,Y=(i/NX)|0,x=X-WX+.5,z=Y-WZ+.5,big=c.r===2;
+    if(c.br){putI(curbI,cn++,RC.deck,x,-.03,z,1,.06,1)}
+    [[1,0],[0,1],[-1,0],[0,-1]].forEach(([a,b])=>{if(at(X+a,Y+b)?.t==='road'){if(big){putI(lineI,ln++,RC.y,x+a*.25+b*.04,.004,z+b*.25+a*.04,a?.5:.025,.008,b?.5:.025);putI(lineI,ln++,RC.y,x+a*.25-b*.04,.004,z+b*.25-a*.04,a?.5:.025,.008,b?.5:.025)}else putI(lineI,ln++,RC.w,x+a*.25,.004,z+b*.25,a?.24:.03,.008,b?.24:.03)}
+      else if(c.br)putI(curbI,cn++,RC.rail,x+a*.47,.09,z+b*.47,a?.06:1,.16,b?.06:1);
+      else putI(curbI,cn++,RC.curb,x+a*.44,.02,z+b*.44,a?.12:1,.04,b?.12:1)})});
+  [[curbI,cn],[lineI,ln]].forEach(([I,n])=>{I.count=n;I.instanceMatrix.needsUpdate=true;if(I.instanceColor)I.instanceColor.needsUpdate=true})}
+function syncTrees(){syncRoads();let n=0,m=0;S.g.forEach((c,i)=>{if(c.t!=='tree'||n>=TMAX)return;const sc=.8+c.v*.5,x=i%NX-WX+.5+(c.v-.5)*.4,z=((i/NX)|0)-WZ+.5+(c.v*7%1-.5)*.4,k=Math.floor(c.v*97)%4;
+    dummy.position.set(x,.2*sc,z);dummy.scale.set(.08*sc,.4*sc,.08*sc);dummy.updateMatrix();trunkI.setMatrixAt(n++,dummy.matrix);
+    [[0,.58,0,.52],[-.13,.5,.08,.38],[.1,.68,-.04,.36]].forEach((q,j)=>{dummy.position.set(x+q[0]*sc,q[1]*sc,z+q[2]*sc);dummy.scale.set(q[3]*sc,q[3]*.86*sc,q[3]*sc);dummy.updateMatrix();leafI.setMatrixAt(m,dummy.matrix);leafI.setColorAt(m++,TCOL[(k+j)%4])})});
+  trunkI.count=n;leafI.count=m;trunkI.instanceMatrix.needsUpdate=true;leafI.instanceMatrix.needsUpdate=true;if(leafI.instanceColor)leafI.instanceColor.needsUpdate=true}
+let syncNow=true,syncT=0;
+function sync(){let ch=false;for(let i=0;i<NX*NY;i++){const c=S.g[i],x=i%NX,y=(i/NX)|0;let mask=0;
+    if(c.t!=='grass'&&c.t!=='water'&&c.t!=='tree')mask=(at(x+1,y)?.t==='road'?1:0)|(at(x,y+1)?.t==='road'?2:0)|(at(x-1,y)?.t==='road'?4:0)|(at(x,y-1)?.t==='road'?8:0);
+    const sg=c.t+(c.lv||0)+(c.k||0)+(c.r||0)+(c.br||0)+'.'+mask+'.'+c.v;if(sg===sigs[i])continue;sigs[i]=sg;ch=true;
+    if(tiles[i]){scene.remove(tiles[i]);tiles[i]=null}
+    const wat=c.t==='water'||!!c.br;dummy.position.set(x-WX+.5,-.5,y-WZ+.5);dummy.scale.set(wat?0:1,wat?0:1,wat?0:1);dummy.updateMatrix();ground.setMatrixAt(i,dummy.matrix);
+    if(wat)colr.set('#6b6447');else if(c.t==='road')colr.set('#4a4c51');else{colr.set('#3f7d30').lerp(colr2.set('#55923c'),c.v*.45);if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const q=at(x+a,y+b);return q&&(q.t==='water'||q.br)}))colr.lerp(colr2.set('#d9c58f'),.5)}ground.setColorAt(i,colr.convertSRGBToLinear());
+    if(c.t!=='water'&&c.t!=='grass'&&c.t!=='tree'){const tg=build(c,x,y,mask);if(!tg.children.length)continue;tiles[i]=tg;scene.add(tg);tg.updateMatrixWorld(true);const bo=tg.userData.bob&&tg.userData.bob.o;tg.traverse(o=>{if(o!==bo)o.matrixAutoUpdate=false})}}
+  if(ch)syncTrees();
+  if(ch){ground.instanceMatrix.needsUpdate=true;if(ground.instanceColor)ground.instanceColor.needsUpdate=true}}
+function mkCar(col){const g=new T.Group();P(g,G.box,col,0,.09,0,.16,.1,.3);P(g,G.box,'#141B2D',0,.17,-.02,.14,.08,.15);scene.add(g);return g}
+function spawnCars(){const roads=[];S.g.forEach((c,i)=>{if(c.t==='road')roads.push([i%NX,(i/NX)|0])});const want=Math.min(40,Math.floor(roads.length/3)+Math.floor(totals().pop/25));
+  while(cars.length<want&&roads.length){const r=roads[rnd(roads.length)],col=['#E2B93B','#e8604c','#ffffff','#5bc0de','#9b6ad6'][rnd(5)];cars.push({x:r[0],y:r[1],tx:r[0],ty:r[1],p:1,m:mkCar(col)})}
+  while(cars.length>want)scene.remove(cars.pop().m)}
+function stepCars(){for(const k of cars){k.p+=.025*Math.max(speed,1);if(k.p>=1){k.x=k.tx;k.y=k.ty;k.p=0;if(at(k.x,k.y)?.t!=='road'){k.dead=1;continue}
+    const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>at(k.x+a,k.y+b)?.t==='road'&&!(k.x+a===k.px&&k.y+b===k.py));const o=opts.length?opts[rnd(opts.length)]:[k.px-k.x||0,k.py-k.y||0];
+    k.px=k.x;k.py=k.y;k.tx=k.x+o[0];k.ty=k.y+o[1];if(at(k.tx,k.ty)?.t!=='road'){k.tx=k.x;k.ty=k.y}}
+    const dx=k.tx-k.x,dz=k.ty-k.y;k.m.position.set(k.x+dx*k.p-WX+.5+dz*.17,0,k.y+dz*k.p-WZ+.5-dx*.17);if(dx||dz)k.m.rotation.y=Math.atan2(dx,dz)}
+  cars=cars.filter(k=>{if(k.dead)scene.remove(k.m);return !k.dead})}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function placeCam(){const cp=Math.cos(cam.pitch);camera.position.set(cam.tx+cam.dist*cp*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch),cam.tz+cam.dist*cp*Math.cos(cam.yaw));camera.lookAt(cam.tx,0,cam.tz);camera.updateMatrixWorld()}
+function resize(){const r=mapEl.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}
+function center(){const r=mapEl.getBoundingClientRect(),a=r.width/Math.max(1,r.height);cam.tx=cam.tz=0;cam.yaw=0;cam.pitch=.82;cam.dist=clamp(228/Math.min(a,2.4),80,360)}
+function startView(){center();const c=S.cities&&S.cities[0];cam.dist=Math.min(cam.dist,78);if(c){cam.tx=c.x-WX+12;cam.tz=c.y-WZ+6}}
+const ray=new T.Raycaster(),gp=new T.Plane(new T.Vector3(0,1,0),0),v3=new T.Vector3(),v2=new T.Vector2();
+function toTile(mx,my){const r=mapEl.getBoundingClientRect();v2.set(mx/r.width*2-1,-(my/r.height*2-1));ray.setFromCamera(v2,camera);if(!ray.ray.intersectPlane(gp,v3))return[-1,-1];return[Math.floor(v3.x+WX),Math.floor(v3.z+WZ)]}
+const hov=new T.Mesh(G.box,new T.MeshBasicMaterial({color:0xE2B93B,transparent:true,opacity:.55}));hov.scale.set(1,.04,1);hov.visible=false;scene.add(hov);
+const rng=new T.InstancedMesh(G.box,new T.MeshBasicMaterial({color:0xE2B93B,transparent:true,opacity:.2,depthWrite:false}),200);rng.count=0;rng.frustumCulled=false;scene.add(rng);let rngKey='';
+function drawHover(){const ok=!!(hover&&at(hover[0],hover[1]));hov.visible=ok;if(ok){hov.position.set(hover[0]-WX+.5,.03,hover[1]-WZ+.5);hov.material.color.set(tool==='bull'?0xE8604C:0xE2B93B)}
+  const key=ok?hover+tool:'';if(key===rngKey)return;rngKey=key;let n=0;
+  if(ok&&(SHOPS.includes(tool)||CIVIC.includes(tool)||tool==='park'||tool==='tower')){const rr=tool==='tower'?9:tool==='park'?4:CIVIC.includes(tool)?6:7;around(hover[0],hover[1],rr,(c,ix,iy)=>{if(n<200){dummy.position.set(ix-WX+.5,.02,iy-WZ+.5);dummy.scale.set(1,.02,1);dummy.updateMatrix();rng.setMatrixAt(n++,dummy.matrix)}})}
+  rng.count=n;rng.instanceMatrix.needsUpdate=true}
+const flEl=document.getElementById('fl');
+function drawFloats(){const r=mapEl.getBoundingClientRect();for(const f of floats){if(!f.el){f.el=document.createElement('span');f.el.textContent=f.t;if(f.bad)f.el.className='bad';if(f.say)f.el.className='say';flEl.appendChild(f.el)}
+    v3.set(f.x-WX+.5,1.1+(90-f.life)*.012,f.y-WZ+.5).project(camera);f.el.style.transform=`translate(${(v3.x+1)/2*r.width}px,${(1-v3.y)/2*r.height}px) translate(-50%,-50%)`;f.el.style.opacity=Math.min(1,f.life/30);f.life--;if(f.life<=0)f.el.remove()}
+  floats=floats.filter(f=>f.life>0)}
+function draw(time){placeCam();if(syncNow||time-syncT>250){syncNow=false;syncT=time;sync()}waterTex.offset.set(time*.00012,time*.00007);for(const g of tiles){const b=g&&g.userData.bob;if(b){b.o.position.y=b.y+Math.sin(time/320+g.position.x)*.07;if(b.m)b.o.rotation.y=cam.yaw-g.rotation.y}}drawHover();drawOverlay(time);drawFloats();drawLabels();renderer.render(scene,camera)}
+let acc=0,prev=0;
+function loop(t){const dt=Math.min(300,t-(prev||t));prev=t;if(speed){acc+=dt*speed;while(acc>=1000){acc-=1000;tickDay()}}stepCars();stepWalkers(t);if((t|0)%30<17)spawnCars();draw(t);requestAnimationFrame(loop)}
+
+/* ---------- musik ---------- */
+const TR=[{f:'audio/tema.mp3',n:'Lagu tema'},{f:'audio/koplo.mp3',n:'Dangdut koplo'},{f:'audio/funkot.mp3',n:'Funkot remix'}];
+const bgm=new Audio(),jgl=new Audio('audio/jingle.mp3');bgm.volume=.35;jgl.volume=.6;bgm.preload='none';
+let mOn=false,mIdx=0;try{const m=JSON.parse(localStorage.getItem('kotaKamo.music')||'{}');mIdx=m.i||0;var mPref=m.on!==false}catch(e){var mPref=true}
+const mBtn=document.getElementById('mBtn'),mTrk=document.getElementById('mTrk');
+function mSave(){try{localStorage.setItem('kotaKamo.music',JSON.stringify({on:mOn,i:mIdx,fx:fxOn}))}catch(e){}}
+function mUI(){mBtn.classList.toggle('on',mOn);mBtn.setAttribute('aria-pressed',mOn);mBtn.textContent=mOn?'♪ Musik':'♪ Mati';mTrk.title='Ganti lagu (sekarang: '+TR[mIdx].n+')'}
+function mLoad(){bgm.src=TR[mIdx].f}
+function musicOn(v){mOn=v;if(v){if(!bgm.src)mLoad();bgm.play().catch(()=>{mOn=false;mUI()})}else bgm.pause();mUI();mSave()}
+bgm.addEventListener('ended',()=>{mIdx=(mIdx+1)%TR.length;mLoad();if(mOn)bgm.play().catch(()=>{});mUI();mSave()});
+mBtn.onclick=()=>musicOn(!mOn);
+mTrk.onclick=()=>{mIdx=(mIdx+1)%TR.length;mLoad();if(mOn)bgm.play().catch(()=>{});else musicOn(true);mUI();mSave();toast('♪ '+TR[mIdx].n)};
+function playJingle(){if(!mOn)return;bgm.pause();jgl.currentTime=0;jgl.play().catch(()=>{});jgl.onended=()=>{if(mOn)bgm.play().catch(()=>{})}}
+mUI();
+/* ---------- efek suara (disintesis, tanpa file) ---------- */
+let fxOn=true,ac=null;try{fxOn=JSON.parse(localStorage.getItem('kotaKamo.music')||'{}').fx!==false}catch(e){}
+const fBtn=document.getElementById('fBtn');
+function fUI(){fBtn.classList.toggle('on',fxOn);fBtn.setAttribute('aria-pressed',fxOn);fBtn.textContent=fxOn?'Suara':'Suara mati'}
+fBtn.onclick=()=>{fxOn=!fxOn;fUI();mSave();if(fxOn)voice('kamo',0,1);else{vox.pause();voxEnd()}};fUI();
+function AC(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function tone(f,d,type='sine',v=.12,at=0,f2){const a=ac,t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.15,at=0,fq=900){const a=ac,t=a.currentTime+at,n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);
+  const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=b;fl.type='lowpass';fl.frequency.value=fq;g.gain.value=v;src.connect(fl);fl.connect(g);g.connect(a.destination);src.start(t)}
+let lastFx={};
+function sfx(n){if(!fxOn)return;try{if(!AC()||ac.state!=='running')return;const now=performance.now();if(now-(lastFx[n]||0)<60)return;lastFx[n]=now;
+  if(n==='ui')tone(620,.04,'sine',.05);
+  else if(n==='road'){tone(260,.06,'triangle',.1,0,180);noise(.05,.06)}
+  else if(n==='build'){tone(190,.14,'triangle',.22,0,85);noise(.09,.12,0,700);tone(880,.1,'sine',.05,.1)}
+  else if(n==='bull'){noise(.28,.2,0,500);tone(130,.25,'sawtooth',.08,0,45)}
+  else if(n==='kamo'){tone(1319,.07,'square',.07);tone(1760,.3,'triangle',.16,.08);tone(2637,.35,'sine',.08,.08);noise(.04,.05,0,4000)}
+  else if(n==='err')tone(210,.16,'square',.07,0,140);
+  else if(n==='bad'){tone(440,.16,'sawtooth',.08,0,230);tone(233,.32,'sawtooth',.08,.16,110)}
+  else if(n==='good'){tone(988,.07,'square',.05);tone(1319,.2,'square',.05,.07)}
+  else if(n==='grow'){tone(523,.08,'sine',.05);tone(784,.14,'sine',.05,.08)}
+  else if(n==='month'){tone(659,.1,'triangle',.1);tone(880,.1,'triangle',.1,.1);tone(1047,.25,'triangle',.1,.2)}
+  else if(n==='mission')[523,659,784,1047,1319].forEach((f,i)=>tone(f,i===4?.4:.12,'triangle',.13,i*.1));
+  else if(n==='say')for(let i=0;i<3;i++)tone(520+Math.random()*380,.05,'sine',.045,i*.07)}catch(e){}}
+addEventListener('pointerdown',()=>{if(fxOn)AC()},true);
+/* suara tokoh: klip di audio/suara/{tokoh}{kelompok}{nomor}.mp3 (dibuat oleh buat_suara.py) */
+const vox=new Audio();vox.volume=.95;let voxBusy=false;
+const voxEnd=()=>{voxBusy=false;bgm.volume=.35};vox.addEventListener('ended',voxEnd);vox.addEventListener('error',voxEnd);
+function voice(k,g,i){if(!fxOn)return;if(voxBusy){sfx('say');return}voxBusy=true;bgm.volume=.12;vox.src=`audio/suara/${k}${g}${i}.mp3`;vox.play().catch(()=>{voxEnd();sfx('say')})}
+// pemain lama: mulai musik pada sentuhan pertama bila preferensi nyala
+addEventListener('pointerdown',function first(e){removeEventListener('pointerdown',first,true);if(!e.target.closest('.mus')&&mPref&&!mOn&&document.getElementById('modal').hidden)musicOn(true)},true);
+
+/* ---------- toolbar ---------- */
+const tb=document.getElementById('tools');
+tb.innerHTML=Object.entries(B).map(([k,b])=>`<button class="tool${k===tool?' on':''}" data-k="${k}" title="${b.d}"><canvas width="76" height="60"></canvas>${b.n}<small>${b.c?rp(b.c):'gratis'}${b.need?' · '+b.need+' warga':''}</small></button>`).join('');
+tb.querySelectorAll('.tool').forEach(btn=>{const k=btn.dataset.k,c=btn.querySelector('canvas').getContext('2d');c.scale(.95,.95);c.translate(40,22);
+  const fake={t:k,v:.3,lv:2,k:k==='kamo'?1:0};
+  if(k==='look'){c.fillStyle='#E2B93B';c.beginPath();c.arc(-2,4,12,0,7);c.lineWidth=4;c.strokeStyle='#E2B93B';c.stroke();c.fillRect(6,12,5,14)}
+  else if(k==='bull'){c.fillStyle='#E8604C';c.fillRect(-18,8,30,12);c.fillStyle='#E2B93B';c.fillRect(-12,-4,16,12);c.fillStyle='#333';c.beginPath();c.arc(-12,22,5,0,7);c.arc(6,22,5,0,7);c.fill()}
+  else if(k==='kamo'){mascot(c,0,8,1.5,0)}
+  else{c.scale(.7,.7);c.translate(0,k==='tower'?40:-4);const rd=k==='road'||k==='raya'||k==='jembatan';drawTile(c,0,0,rd?{t:k==='jembatan'?'water':'road',v:.3}:fake,0,0,0);if(k==='road'){c.fillStyle='#fff';c.fillRect(-12,15,24,2)}if(k==='raya'){c.fillStyle='#E2B93B';c.fillRect(-16,13,32,2);c.fillRect(-16,17,32,2)}if(k==='jembatan'){c.fillStyle='#8f8b80';c.fillRect(-26,12,52,8);c.fillStyle='#d8d5cc';c.fillRect(-26,9,52,3);c.fillStyle='#6f6b62';c.fillRect(-16,20,5,10);c.fillRect(11,20,5,10)}}
+  btn.onclick=()=>{sfx('ui');tool=k;tb.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b===btn));document.getElementById('tip').innerHTML=`<b>${B[k].n}</b> · ${B[k].d}${PAINT.includes(k)?' · seret untuk melukis':''}`}});
+document.querySelectorAll('.spd button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.spd button').forEach(o=>o.classList.toggle('on',o===b))});
+
+/* ---------- input ---------- */
+const ptrs=new Map();let drag=null,pinch=null;
+const rel=e=>{const r=mapEl.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pgeo=()=>{const [a,b]=[...ptrs.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0])}};
+function pan(dx,dy){const u=2*cam.dist*Math.tan(35*Math.PI/360)/mapEl.getBoundingClientRect().height,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),k=dy*u/Math.sin(cam.pitch);
+  cam.tx=clamp(cam.tx-cy*dx*u-sy*k,-WX-3,WX+3);cam.tz=clamp(cam.tz+sy*dx*u-cy*k,-WZ-3,WZ+3)}
+function zoom(f){cam.dist=clamp(cam.dist*f,7,360)}
+mapEl.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;mapEl.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,rel(e));
+  if(ptrs.size===2){pinch={...pgeo(),dist:cam.dist,yaw:cam.yaw};drag=null;return}
+  const [mx,my]=rel(e);drag={sx:mx,sy:my,lx:mx,ly:my,moved:false,rot:e.button===2||e.shiftKey,paint:PAINT.includes(tool)&&e.button===0&&!e.shiftKey,last:null,btn:e.button};
+  if(drag.paint){const t=toTile(mx,my);apply(t[0],t[1],false);drag.last=t+''}});
+mapEl.addEventListener('pointermove',e=>{const p=rel(e);if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,p);
+  if(pinch&&ptrs.size===2){const g=pgeo();cam.dist=clamp(pinch.dist*pinch.d/g.d,7,360);cam.yaw=pinch.yaw-(g.a-pinch.a);return}
+  hover=toTile(p[0],p[1]);
+  if(!drag)return;if(Math.hypot(p[0]-drag.sx,p[1]-drag.sy)>7)drag.moved=true;
+  if(drag.rot){cam.yaw-=(p[0]-drag.lx)*.008;cam.pitch=clamp(cam.pitch+(p[1]-drag.ly)*.006,.22,1.45)}
+  else if(drag.paint){const k=hover+'';if(k!==drag.last){drag.last=k;apply(hover[0],hover[1],true)}}
+  else if(drag.moved)pan(p[0]-drag.lx,p[1]-drag.ly);
+  drag.lx=p[0];drag.ly=p[1]});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!drag)return;const p=rel(e);if(!drag.moved&&!drag.paint&&!drag.rot&&drag.btn===0){const t=toTile(p[0],p[1]);apply(t[0],t[1],false);if(tool!=='look')inspect(t[0],t[1])}drag=null};
+mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up);mapEl.addEventListener('pointerleave',()=>{if(!drag)hover=null});
+mapEl.addEventListener('contextmenu',e=>e.preventDefault());
+mapEl.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1/1.12:1.12)},{passive:false});
+document.getElementById('zin').onclick=()=>zoom(1/1.25);
+document.getElementById('zout').onclick=()=>zoom(1.25);
+document.getElementById('zl').onclick=()=>cam.yaw-=Math.PI/8;
+document.getElementById('zr').onclick=()=>cam.yaw+=Math.PI/8;
+document.getElementById('zc').onclick=center;
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k='1234567890'.indexOf(e.key);const vis=[...tb.children].filter(b=>!b.hidden);if(k>=0&&k<vis.length)vis[k].click();if(e.key==='q'||e.key==='Q')cam.yaw-=Math.PI/8;if(e.key==='e'||e.key==='E')cam.yaw+=Math.PI/8;if(e.key===' '){e.preventDefault();document.querySelector(`.spd button[data-s="${speed?0:1}"]`).click()}});
+document.getElementById('bSave').onclick=()=>save(false);
+document.getElementById('bNew').onclick=()=>showModal(`<h3>Bangun kota baru?</h3><p>Kota sekarang akan diganti. Pilih petanya:</p><div class="opts" style="margin-bottom:12px"><button data-close data-new="jawa">Pulau Jawa (contoh)<small>Sudah ada Jalur Pantura, Jembatan Suramadu, gunung, dan beberapa rumah di kota besar</small></button><button data-close data-new="biasa">Lahan kosong<small>Daratan luas dengan satu sungai dan satu jalan</small></button></div><button class="go" data-close style="background:transparent;color:inherit;border:1px solid var(--line)">Batal</button>`);
+document.getElementById('bReport').onclick=()=>{const r=lastReport;if(!r)return showModal('<h3>Belum ada laporan</h3><p>Laporan keluar setiap akhir bulan (30 hari). Tunggu sebentar ya.</p><button class="go" data-close>Oke</button>');
+  showModal(`<h3>Laporan ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][r.m-1]} ${r.y}</h3><table>
+  <tr><td>Untung usaha warga</td><td>${rp(r.inc)}</td></tr><tr><td>Iuran ${r.pop} warga</td><td>${rp(r.tax)}</td></tr>
+  <tr><td>Perawatan jalan, taman, menara</td><td>-${rp(r.up)}</td></tr><tr><td>Sewa lapak usaha</td><td>-${rp(r.shop)}</td></tr><tr><td>Langganan KAMO</td><td>-${rp(r.kamo)}</td></tr>
+  <tr><td style="color:#E8604C">Bocor karena catat manual</td><td style="color:#E8604C">${rp(r.loss)}</td></tr></table>
+  <p style="font-size:14px">${r.loss>r.kamo?`Uang yang bocor ${Math.max(1,Math.round(r.loss/Math.max(r.kamo,35e3)))}× lebih besar dari biaya KAMO. Kasir rapi, untung jelas!`:'Mantap, kebocoran kecil. Usaha warga sudah rapi!'}</p><button class="go" data-close>Tutup</button>`)};
+addEventListener('resize',resize);
+
+/* ---------- menu ala SimCity: Kota, Anggaran, Statistik, Peta data, Penasihat, kategori alat ---------- */
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cityEls=[];let cityKey=null;
+function drawLabels(){const cs=S.cities||[],key=cs.map(c=>c.n+c.x+','+c.y).join('|');if(key!==cityKey){cityKey=key;cityEls.splice(0).forEach(e=>e.remove());cs.forEach(c=>{const e=document.createElement('div');e.className='cityl';e.textContent=c.n;document.getElementById('fl').appendChild(e);cityEls.push(e)})}
+  const r=mapEl.getBoundingClientRect();cs.forEach((c,i)=>{v3.set(c.x-WX+.5,1.5,c.y-WZ+.5).project(camera);const e=cityEls[i];e.style.display=v3.z<1?'':'none';e.style.transform=`translate(${(v3.x+1)/2*r.width}px,${(1-v3.y)/2*r.height}px) translate(-50%,-50%)`})}
+function norm(){S.tax??=15e3;S.name??='Kota KAMO';S.hist??=[]}
+function costs(){let up=0,kamo=0,shop=0;S.g.forEach(c=>{if(c.t==='road')up+=c.br?15e3:c.r===2?10e3:5e3;if(c.t==='park')up+=20e3;if(c.t==='tower')up+=150e3;if(CIVIC.includes(c.t))up+=B[c.t].up;if(SHOPS.includes(c.t)){shop+=100e3;if(c.k)kamo+=35e3}});return{up,kamo,shop}}
+function est(){const t=totals(),c=costs(),tax=t.pop*S.tax*(t.hap>=50?1:.7);let inc=0;S.g.forEach(q=>{if(SHOPS.includes(q.t))inc+=(q.today||0)*30});return{t,c,tax,inc,net:tax+inc-c.up-c.kamo-c.shop}}
+function budgetRows(){const e=est();return `<tr><td>Iuran ${e.t.pop} warga</td><td>${rp(e.tax)}</td></tr><tr><td>Untung usaha (perkiraan)</td><td>${rp(e.inc)}</td></tr><tr><td>Perawatan jalan dan fasilitas</td><td>-${rp(e.c.up)}</td></tr><tr><td>Sewa lapak usaha</td><td>-${rp(e.c.shop)}</td></tr><tr><td>Langganan KAMO</td><td>-${rp(e.c.kamo)}</td></tr><tr><td><b>Perkiraan saldo per bulan</b></td><td style="color:${e.net<0?'#E8604C':'inherit'}">${rp(e.net)}</td></tr>`}
+function taxNote(){const d=Math.round((15e3-S.tax)/1e3*1.2);return `Iuran ${rp(S.tax)} per warga per bulan · kebahagiaan ${d>=0?'+':''}${d}`}
+function openBudget(){showModal(`<h3>Anggaran kota</h3><label for="taxR" id="taxL" style="font-weight:700">${taxNote()}</label><input type="range" id="taxR" min="5" max="30" step="1" value="${S.tax/1e3}"><table id="budT">${budgetRows()}</table><p style="font-size:13px;color:var(--pdim)">Iuran tinggi menambah kas tapi menurunkan kebahagiaan. Kalau kebahagiaan di bawah 50%, warga hanya membayar 70%.</p><button class="go" data-close>Tutup</button>`)}
+function chart(key,label,fmt){const v=S.hist.map(o=>o[key]),mn=Math.min(...v),mx=Math.max(...v),W=300,H=70,pts=v.map((y,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-5-(mx===mn?.5:(y-mn)/(mx-mn))*(H-10)).toFixed(1)}`).join(' ');
+  return `<p style="margin:12px 0 4px;font-weight:700">${label}<span style="float:right">${fmt(v[v.length-1])}</span></p><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Grafik ${label}"><polyline points="${pts}" fill="none" stroke="#E2B93B" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><small style="color:var(--pdim)">terendah ${fmt(mn)} · tertinggi ${fmt(mx)} · ${v.length} bulan</small>`}
+function openStats(){const cnt={};S.g.forEach(c=>cnt[c.t]=(cnt[c.t]||0)+1);const rows=Object.keys(B).filter(k=>cnt[k]).map(k=>`<tr><td>${B[k].n}</td><td>${cnt[k]}</td></tr>`).join('');
+  showModal(`<h3>Statistik ${esc(S.name)}</h3>${S.hist.length<2?'<p>Grafik muncul setelah dua kali tutup buku bulanan.</p>':chart('pop','Warga',v=>v.toLocaleString('id-ID'))+chart('money','Kas kota',rp)+chart('hap','Kebahagiaan',v=>v+'%')}<p style="margin:14px 0 0;font-weight:700">Jumlah bangunan</p><table>${rows||'<tr><td>Belum ada bangunan</td><td></td></tr>'}</table><button class="go" data-close>Tutup</button>`)}
+let overlay='',ovT=0;const OV={'':['Mati','Tampilan kota biasa'],hap:['Kebahagiaan','Merah = kurang nyaman, hijau = nyaman ditinggali'],kamo:['Usaha: KAMO atau manual','Kuning = pakai KAMO, merah = catat manual'],road:['Akses jalan','Hijau = punya jalan, merah = tanpa jalan']};
+const ovm=new T.InstancedMesh(G.box,new T.MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false,toneMapped:false}),NX*NY);ovm.setColorAt(0,colr.set(0xffffff));ovm.count=0;ovm.frustumCulled=false;scene.add(ovm);
+function drawOverlay(time){if(!overlay){ovm.count=0;return}if(time-ovT<700)return;ovT=time;let n=0;const put=(x,y,h,col)=>{dummy.position.set(x-WX+.5,h/2+.05,y-WZ+.5);dummy.scale.set(.96,h,.96);dummy.updateMatrix();ovm.setMatrixAt(n,dummy.matrix);ovm.setColorAt(n++,colr.set(col))};
+  S.g.forEach((c,i)=>{const x=i%NX,y=(i/NX)|0;if(c.t==='water')return;
+    if(overlay==='hap'){if(c.t!=='road')put(x,y,.04,colr2.setHSL(hapAt(x,y)/100*.33,.85,.5).getHex())}
+    else if(overlay==='kamo'){if(SHOPS.includes(c.t))put(x,y,1.3,c.k?0xE2B93B:0xE8604C)}
+    else if(c.t==='house'||SHOPS.includes(c.t)||CIVIC.includes(c.t)||c.t==='tower')put(x,y,1.3,roadNear(x,y)?0x5BC07A:0xE8604C)});
+  ovm.count=n;ovm.instanceMatrix.needsUpdate=true;ovm.instanceColor.needsUpdate=true}
+function setOverlay(k){overlay=k;ovT=0;document.getElementById('ovl').innerHTML=k?`<b>Peta data: ${OV[k][0]}</b> · ${OV[k][1]}`:'';document.getElementById('mOv').classList.toggle('on',!!k)}
+function openOverlay(){showModal(`<h3>Peta data</h3><div class="opts">${Object.keys(OV).map(k=>`<button data-ov="${k}" data-close class="${k===overlay?'on':''}">${OV[k][0]}<small>${OV[k][1]}</small></button>`).join('')}</div>`)}
+function openAdvisors(){const t=totals(),e=est(),noRoad=S.g.filter((c,i)=>c.t==='house'&&!roadNear(i%NX,(i/NX)|0)).length,built=k=>S.g.some(c=>c.t===k);
+  const can=Object.keys(B).filter(k=>B[k].need&&B[k].need<=t.pop&&!built(k)),nxt=Object.keys(B).filter(k=>B[k].need>t.pop).sort((a,b)=>B[a].need-B[b].need)[0];
+  const A={kamo:S.mi<MIS.length?`Misi sekarang: ${MIS[S.mi].t}. ${MIS[S.mi].h}.`:'Semua misi selesai. Kasir rapi, untung jelas!',
+    ronny:S.money<0?`Kas minus ${rp(-S.money)}. Tahan dulu pembangunan sampai saldo pulih.`:e.net<0?`Saldo per bulan diperkirakan ${rp(e.net)}. Pengeluaran lebih besar dari pemasukan, cek menu Anggaran.`:`Kas sehat. Saldo per bulan diperkirakan ${rp(e.net)}.`,
+    jojo:!t.pop?'Belum ada warga. Bangun rumah di pinggir jalan dulu.':noRoad?`${noRoad} rumah belum punya akses jalan. Warganya tidak betah.`:t.hap<50?`Kebahagiaan warga ${t.hap}%. Tambah taman, sekolah, atau turunkan iuran.`:`Warga bahagia (${t.hap}%). Pertahankan!`,
+    kimmi:can.length?`Aku punya ide: ${can.map(k=>B[k].n).join(', ')} sudah bisa dibangun tapi belum ada.`:nxt?`Capai ${B[nxt].need} warga untuk membuka ${B[nxt].n}.`:'Semua jenis bangunan sudah ada. Tinggal perluas kota!',
+    cinta:!t.shops?'Belum ada usaha yang perlu dicatat.':t.k<t.shops?`${t.shops-t.k} usaha masih catat manual${lastReport&&lastReport.loss?`, bulan lalu bocor ${rp(lastReport.loss)}`:''}. Pasang KAMO supaya rapi.`:'Semua usaha sudah pakai KAMO. Catatannya rapi semua.'};
+  showModal(`<h3>Penasihat kota</h3><ul class="ch" style="gap:12px">${CAST.map(([k,n])=>`<li style="align-items:flex-start"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" fill="#1D2740"/>${AV[k]}</svg><div><b>${n}</b>${A[k]}</div></li>`).join('')}</ul><button class="go" data-close>Tutup</button>`)}
+function openCity(){showModal(`<h3>Menu kota</h3><label for="cnameI" style="font-weight:700">Nama kota</label><input type="text" id="cnameI" maxlength="24" value="${esc(S.name)}"><div class="opts" style="margin-top:12px"><button data-act="bSave" data-close>Simpan kota<small>Tersimpan di browser ini</small></button><button data-act="bReport">Laporan bulan lalu<small>Pemasukan, biaya, dan uang bocor</small></button><button data-act="bNew">Mulai kota baru<small>Mengganti kota yang sekarang</small></button></div><button class="go" data-close>Tutup</button>`)}
+document.getElementById('menu').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;sfx('ui');({city:openCity,budget:openBudget,stats:openStats,ov:openOverlay,adv:openAdvisors})[m]()});
+document.getElementById('modal').addEventListener('click',e=>{const d=e.target.dataset;if(d.ov!==undefined)setOverlay(d.ov);if(d.act)document.getElementById(d.act).click()});
+document.getElementById('modal').addEventListener('input',e=>{if(e.target.id==='taxR'){S.tax=e.target.value*1e3;document.getElementById('taxL').textContent=taxNote();document.getElementById('budT').innerHTML=budgetRows()}if(e.target.id==='cnameI'){S.name=e.target.value.slice(0,24)||'Kota KAMO';document.getElementById('cname').textContent=S.name}});
+const CATS=[['all','Semua'],['dasar','Dasar'],['hunian','Hunian'],['usaha','Usaha'],['fas','Fasilitas']],CATOF={look:'dasar',road:'dasar',raya:'dasar',jembatan:'dasar',bull:'dasar',house:'hunian',park:'hunian',sekolah:'fas',puskesmas:'fas',masjid:'fas',polisi:'fas',pasar:'fas',stadion:'fas',tower:'fas'};
+const catEl=document.getElementById('cats');catEl.innerHTML=CATS.map(([k,n],i)=>`<button role="tab" data-c="${k}" class="${i?'':'on'}">${n}</button>`).join('');
+catEl.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;sfx('ui');catEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e.target));tb.querySelectorAll('.tool').forEach(b=>{b.hidden=c!=='all'&&(CATOF[b.dataset.k]||'usaha')!==c});tb.scrollLeft=0});
+if(!load())newCity();norm();
+resize();startView();renderMissions();renderLog();updateHUD();
+if(S.day===1&&S.month===1&&S.year===2026&&S.mi===0)showModal(`<h3>Selamat datang, Pak/Bu Wali Kota!</h3><p>Bangun kota UMKM yang ramai. Buat <b>jalan</b>, isi <b>rumah</b> warga, lalu bukakan warung, cafe, dan bengkel untuk warga. Tim KAMO (Cak Ronny, Jojo, Mbak Kimmi, Mbak Cinta) ikut keliling kota bersama Kamo.</p><p>Usaha yang masih nyatat manual sering kena musibah: buku utang dimakan kambing, stok ghaib, kembalian salah. <b>Pasang KAMO</b> biar kasir rapi, untung jelas!</p><p style="font-size:13px;opacity:.75">Seret untuk geser · klik kanan-seret atau ⟲ ⟳ untuk putar · scroll/cubit untuk zoom · tombol 1–0 untuk alat · spasi untuk jeda</p><button class="go" data-close data-music>Mulai bangun ♪</button>`);
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>requestAnimationFrame(loop));
+}
+</script>
+</body>
+</html>

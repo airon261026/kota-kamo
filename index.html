@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kota KAMO</title>
 <meta name="claude:search" content="Kota KAMO adalah game membangun kota 3D bergaya semi-realistis seperti SimCity, di pulau dikelilingi laut. Pemain membangun jalan, rumah, taman, warung, cafe dan bengkel, lalu memasang aplikasi kasir KAMO agar usaha warga untung jelas dan tidak kacau. Tampilan navy dan kuning mustard dengan maskot struk kuning, misi, kejadian lucu, dan laporan keuangan bulanan, diiringi lagu tema KAMO versi pop, dangdut koplo dan funkot, efek suara, dan suara tokoh yang berbicara. Ada menu Anggaran, Statistik, Peta data, dan Penasihat.">
+<meta name="theme-color" content="#141B2D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -185,6 +189,7 @@ aside[hidden]{display:none}
 <div class="modal" id="modal" hidden><div class="card" id="mcard"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if('serviceWorker' in navigator&&/(^localhost$|\.pages\.dev$|\.github\.io$)/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>
 {
 const NX=256, NY=120, MK=NX/128, SC=(NX-3)/9.5, TW=64, TH=32, SAVE='kotaKamo.v1';
